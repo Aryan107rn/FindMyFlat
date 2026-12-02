@@ -1,4 +1,4 @@
-# FindMyFlat · Nagpur
+# FindMyFlat 
 
 Interactive map-first housing & rent-room discovery platform exclusively for **Nagpur**, built end-to-end in **TypeScript** with **Express** + **React**.
 
