@@ -1,0 +1,371 @@
+import { useMemo, useState } from 'react';
+import {
+  countActiveFilters,
+  findLocality,
+  formatINR,
+  FURNISHING_LABELS,
+  NAGPUR_LOCALITIES,
+  NAGPUR_META,
+  PROPERTY_TYPE_LABELS,
+  TIER_LABELS,
+  type FilterCriteria,
+  type Listing,
+  type LocalityTier,
+  type NagpurLocality,
+  type SortOrder,
+} from '@findmyflat/shared';
+import {
+  BadgeCheck,
+  BedDouble,
+  Bookmark,
+  Building2,
+  ChevronUp,
+  Home,
+  MapPin,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
+import { PlaceDetailSheet } from './PlaceDetailSheet';
+
+interface ListingDrawerProps {
+  open: boolean;
+  listings: Listing[];
+  sampleCount: number;
+  selectedListing: Listing | null;
+  hoveredId: string | null;
+  savedIds: ReadonlySet<string>;
+  filters: FilterCriteria;
+  onChangeFilters: (next: FilterCriteria) => void;
+  onResetFilters: () => void;
+  onSelectListing: (id: string | null) => void;
+  onSelectLocality: (loc: NagpurLocality) => void;
+  onHoverListing: (id: string | null) => void;
+  onToggleSave: (id: string) => void;
+  onDeleteListing: (id: string) => void;
+  onShareListing: (listing: Listing) => void;
+  onClearSamples: () => void;
+  onOpenAddModal: () => void;
+}
+
+export function ListingDrawer({
+  open,
+  listings,
+  sampleCount,
+  selectedListing,
+  hoveredId,
+  savedIds,
+  filters,
+  onChangeFilters,
+  onResetFilters,
+  onSelectListing,
+  onSelectLocality,
+  onHoverListing,
+  onToggleSave,
+  onDeleteListing,
+  onShareListing,
+  onClearSamples,
+  onOpenAddModal,
+}: ListingDrawerProps) {
+  const [drawerTab, setDrawerTab] = useState<'listings' | 'areas'>('listings');
+  const [areaTier, setAreaTier] = useState<LocalityTier | 'all'>('all');
+  const [mobileSheet, setMobileSheet] = useState<'peek' | 'half' | 'full'>('half');
+  const activeFiltersCount = countActiveFilters(filters);
+
+  const selectedLocality = filters.localityId ? findLocality(filters.localityId) : undefined;
+
+  const filteredAreas = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    return NAGPUR_LOCALITIES.filter((loc) => {
+      if (areaTier !== 'all' && loc.tier !== areaTier) return false;
+      if (!q) return true;
+      return (
+        loc.name.toLowerCase().includes(q) ||
+        loc.zone.toLowerCase().includes(q) ||
+        loc.note.toLowerCase().includes(q)
+      );
+    });
+  }, [areaTier, filters.q]);
+
+  const cycleSheet = () => {
+    setMobileSheet((prev) => (prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'peek'));
+  };
+
+  return (
+    <aside
+      className={`side-drawer ${open ? 'is-open' : 'is-closed'} sheet-${mobileSheet}`}
+      aria-label="Nagpur listings and areas"
+    >
+      <button type="button" className="sheet-grab" onClick={cycleSheet} aria-label="Resize panel">
+        <span className="grab-bar" />
+        <span className="grab-label">
+          {selectedListing
+            ? selectedListing.title
+            : `${listings.length} ${listings.length === 1 ? 'place' : 'places'} in Nagpur`}
+          <ChevronUp size={15} className={mobileSheet === 'full' ? 'rot-180' : ''} />
+        </span>
+      </button>
+
+      {selectedListing ? (
+        <PlaceDetailSheet
+          listing={selectedListing}
+          isSaved={savedIds.has(selectedListing.id)}
+          onToggleSave={onToggleSave}
+          onBack={() => onSelectListing(null)}
+          onDelete={onDeleteListing}
+          onShare={onShareListing}
+        />
+      ) : (
+        <div className="drawer-inner">
+          <div className="drawer-tabs">
+            <button
+              type="button"
+              className={drawerTab === 'listings' ? 'active' : ''}
+              onClick={() => setDrawerTab('listings')}
+            >
+              Listings ({listings.length})
+            </button>
+            <button
+              type="button"
+              className={drawerTab === 'areas' ? 'active' : ''}
+              onClick={() => setDrawerTab('areas')}
+            >
+              Nagpur Areas ({NAGPUR_LOCALITIES.length})
+            </button>
+          </div>
+
+          {drawerTab === 'listings' ? (
+            <>
+              <div className="drawer-header">
+                <div>
+                  <h1 className="drawer-count">
+                    {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
+                  </h1>
+                  <p className="drawer-sub">
+                    {selectedLocality ? `${selectedLocality.name} (${selectedLocality.zone})` : 'Across Nagpur, Maharashtra'}
+                  </p>
+                </div>
+                <select
+                  className="sort-select"
+                  aria-label="Sort results"
+                  value={filters.sortBy}
+                  onChange={(e) => onChangeFilters({ ...filters, sortBy: e.target.value as SortOrder })}
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price_asc">Rent: Low to High</option>
+                  <option value="price_desc">Rent: High to Low</option>
+                  <option value="area_desc">Largest Area</option>
+                  <option value="newest">Newest</option>
+                </select>
+              </div>
+
+              {selectedLocality && (
+                <div className="locality-bench compact">
+                  <div className="bench-head">
+                    <strong>{selectedLocality.name}</strong>
+                    <span className="tier-pill">{TIER_LABELS[selectedLocality.tier]}</span>
+                  </div>
+                  <p className="bench-note">{selectedLocality.note}</p>
+                  <div className="bench-grid">
+                    <div>
+                      <small>PG/Room</small>
+                      <span>
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month.pg_room_bed.min)}–
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month.pg_room_bed.max)}
+                      </span>
+                    </div>
+                    <div>
+                      <small>1 BHK</small>
+                      <span>
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month['1bhk'].min)}–
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month['1bhk'].max)}
+                      </span>
+                    </div>
+                    <div>
+                      <small>2 BHK</small>
+                      <span>
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month['2bhk'].min)}–
+                        {formatINR(selectedLocality.indicative_rent_inr_per_month['2bhk'].max)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {sampleCount > 0 && (
+                <div className="placeholder-banner">
+                  <Sparkles size={15} />
+                  <div className="placeholder-text">
+                    <strong>Illustrative samples ({sampleCount})</strong>
+                    <span>Replace with verified Nagpur owner/broker listings anytime.</span>
+                  </div>
+                  <button type="button" className="link-btn" onClick={onClearSamples}>
+                    Clear
+                  </button>
+                </div>
+              )}
+
+              {(activeFiltersCount > 0 || filters.q) && (
+                <div className="active-bar">
+                  <span>{activeFiltersCount + (filters.q ? 1 : 0)} active filter(s)</span>
+                  <button type="button" className="link-btn" onClick={onResetFilters}>
+                    <RotateCcw size={13} />
+                    Reset
+                  </button>
+                </div>
+              )}
+
+              {listings.length === 0 ? (
+                <div className="empty-state">
+                  <MapPin size={28} />
+                  <h3>No Nagpur listings match</h3>
+                  <p>
+                    {selectedLocality
+                      ? `No live listings in ${selectedLocality.name} yet. Check the indicative rent range above or add one.`
+                      : activeFiltersCount > 0 || filters.q
+                        ? 'Try loosening a filter or clearing your search.'
+                        : 'Add your Nagpur flats, rooms, or PGs manually or via JSON import.'}
+                  </p>
+                  <div className="empty-actions">
+                    {(activeFiltersCount > 0 || filters.q) && (
+                      <button type="button" className="btn-secondary" onClick={onResetFilters}>
+                        Reset filters
+                      </button>
+                    )}
+                    <button type="button" className="btn-primary" onClick={onOpenAddModal}>
+                      <Upload size={15} />
+                      Add / Import
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <ul className="listing-list">
+                  {listings.map((item) => {
+                    const isRoom = item.type === 'room' || item.type === 'pg' || item.type === 'studio_1rk';
+                    const isSaved = savedIds.has(item.id);
+                    const typeTag =
+                      item.type === 'flat' && item.bhk
+                        ? `${item.bhk} BHK`
+                        : PROPERTY_TYPE_LABELS[item.type];
+                    const specParts = [
+                      item.area_sqft ? `${item.area_sqft.toLocaleString('en-IN')} sq ft` : null,
+                      FURNISHING_LABELS[item.furnishing],
+                      item.available_for.length > 0 ? item.available_for.slice(0, 2).join(', ') : null,
+                    ].filter(Boolean);
+
+                    return (
+                      <li
+                        key={item.id}
+                        className={`listing-card ${hoveredId === item.id ? 'is-hovered' : ''}`}
+                        onMouseEnter={() => onHoverListing(item.id)}
+                        onMouseLeave={() => onHoverListing(null)}
+                        onClick={() => onSelectListing(item.id)}
+                      >
+                        <div className={`card-thumb ${isRoom ? 'thumb-room' : 'thumb-flat'}`}>
+                          {item.photos.length > 0 ? (
+                            <img src={item.photos[0]} alt={item.title} loading="lazy" />
+                          ) : isRoom ? (
+                            <BedDouble size={22} />
+                          ) : item.type === 'independent_house' ? (
+                            <Home size={22} />
+                          ) : (
+                            <Building2 size={22} />
+                          )}
+                        </div>
+
+                        <div className="card-content">
+                          <div className="card-top">
+                            <span className={`card-tag ${isRoom ? 'tag-room' : item.mode === 'buy' ? 'tag-buy' : 'tag-rent'}`}>
+                              {typeTag}
+                            </span>
+                            {item.verified && (
+                              <span className="card-verified" title="Verified">
+                                <BadgeCheck size={12} />
+                              </span>
+                            )}
+                            {item.is_sample && <span className="card-sample">Sample</span>}
+                            <button
+                              type="button"
+                              className={`card-save ${isSaved ? 'saved' : ''}`}
+                              aria-label={isSaved ? 'Unsave' : 'Save'}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleSave(item.id);
+                              }}
+                            >
+                              <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                            </button>
+                          </div>
+
+                          <h3 className="card-title">{item.title}</h3>
+                          <div className="card-loc">{item.locality_name}, Nagpur</div>
+
+                          <div className="card-bottom">
+                            <strong className="card-price">{formatINR(item.rent, item.mode)}</strong>
+                            <span className="card-specs">{specParts.join(' · ')}</span>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
+          ) : (
+            <div className="areas-panel">
+              <div className="area-tier-bar">
+                {(['all', 'premium', 'upper_mid', 'mid', 'budget', 'outskirts'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className={`pop-pill ${areaTier === t ? 'active' : ''}`}
+                    onClick={() => setAreaTier(t)}
+                  >
+                    {t === 'all' ? 'All' : TIER_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+
+              <ul className="listing-list">
+                {filteredAreas.map((loc) => (
+                  <li
+                    key={loc.id}
+                    className={`area-card ${filters.localityId === loc.id ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      onChangeFilters({ ...filters, localityId: loc.id });
+                      onSelectLocality(loc);
+                      setDrawerTab('listings');
+                    }}
+                  >
+                    <div className="area-card-top">
+                      <strong>{loc.name}</strong>
+                      <span className="tier-pill">{TIER_LABELS[loc.tier]}</span>
+                    </div>
+                    <div className="area-card-sub">
+                      {loc.zone} · {loc.note}
+                    </div>
+                    <div className="area-card-rents">
+                      <span>PG/Room {formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.min)}–{formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.max)}</span>
+                      <span>2BHK {formatINR(loc.indicative_rent_inr_per_month['2bhk'].min)}–{formatINR(loc.indicative_rent_inr_per_month['2bhk'].max)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="drawer-footer">
+            <button type="button" className="footer-add-btn" onClick={onOpenAddModal}>
+              <Plus size={16} />
+              Add Flat / Room or Import JSON
+            </button>
+            <p className="disclaimer-note" title={NAGPUR_META.disclaimer}>
+              Indicative Nagpur locality rent ranges; sample entries are illustrative only.
+            </p>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}

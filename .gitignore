@@ -1,0 +1,12 @@
+node_modules/
+dist/
+client/dist/
+server/dist/
+shared/dist/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+.ai-workspace/
+.claude/
+.gstack/

@@ -1,0 +1,149 @@
+[
+  {
+    "id": "sample-001",
+    "is_sample": true,
+    "locality_id": "manish-nagar",
+    "locality_name": "Manish Nagar",
+    "type": "flat",
+    "mode": "rent",
+    "bhk": 2,
+    "title": "2 BHK semi-furnished flat",
+    "rent": 17000,
+    "deposit": 50000,
+    "area_sqft": 1400,
+    "furnishing": "semi-furnished",
+    "available_for": [
+      "family"
+    ],
+    "amenities": [
+      "lift",
+      "parking"
+    ],
+    "address": "Manish Nagar, Nagpur",
+    "lat": 21.090906,
+    "lng": 79.07461,
+    "contact": null,
+    "photos": [],
+    "posted_on": "2026-12-02",
+    "source": "sample",
+    "verified": false
+  },
+  {
+    "id": "sample-002",
+    "is_sample": true,
+    "locality_id": "dharampeth",
+    "locality_name": "Dharampeth",
+    "type": "flat",
+    "mode": "rent",
+    "bhk": 2,
+    "title": "2 BHK apartment",
+    "rent": 22000,
+    "deposit": 66000,
+    "area_sqft": 1000,
+    "furnishing": "unfurnished",
+    "available_for": [
+      "family",
+      "bachelors"
+    ],
+    "amenities": [
+      "parking"
+    ],
+    "address": "Dharampeth, Nagpur",
+    "lat": 21.140945,
+    "lng": 79.060008,
+    "contact": null,
+    "photos": [],
+    "posted_on": "2026-12-02",
+    "source": "sample",
+    "verified": false
+  },
+  {
+    "id": "sample-003",
+    "is_sample": true,
+    "locality_id": "somalwada",
+    "locality_name": "Somalwada",
+    "type": "flat",
+    "mode": "rent",
+    "bhk": 2,
+    "title": "2 BHK unfurnished flat",
+    "rent": 15000,
+    "deposit": 45000,
+    "area_sqft": 750,
+    "furnishing": "unfurnished",
+    "available_for": [
+      "family"
+    ],
+    "amenities": [
+      "lift",
+      "power_backup",
+      "security"
+    ],
+    "address": "Somalwada, Nagpur",
+    "lat": 21.092692,
+    "lng": 79.060776,
+    "contact": null,
+    "photos": [],
+    "posted_on": "2026-12-02",
+    "source": "sample",
+    "verified": false
+  },
+  {
+    "id": "sample-004",
+    "is_sample": true,
+    "locality_id": "hingna-road",
+    "locality_name": "Hingna Road",
+    "type": "room",
+    "mode": "rent",
+    "bhk": null,
+    "title": "Single room near colleges",
+    "rent": 4500,
+    "deposit": 9000,
+    "area_sqft": null,
+    "furnishing": "basic",
+    "available_for": [
+      "students"
+    ],
+    "amenities": [
+      "wifi"
+    ],
+    "address": "Hingna Road, Nagpur",
+    "lat": 21.11298,
+    "lng": 79.004039,
+    "contact": null,
+    "photos": [],
+    "posted_on": "2026-12-02",
+    "source": "sample",
+    "verified": false
+  },
+  {
+    "id": "sample-005",
+    "is_sample": true,
+    "locality_id": "gokulpeth",
+    "locality_name": "Gokulpeth",
+    "type": "pg",
+    "mode": "rent",
+    "bhk": null,
+    "title": "PG bed, double sharing",
+    "rent": 5500,
+    "deposit": 5500,
+    "area_sqft": null,
+    "furnishing": "furnished",
+    "available_for": [
+      "students",
+      "bachelors"
+    ],
+    "amenities": [
+      "meals",
+      "wifi",
+      "laundry"
+    ],
+    "address": "Gokulpeth, Nagpur",
+    "lat": 21.141288,
+    "lng": 79.054084,
+    "contact": null,
+    "photos": [],
+    "posted_on": "2026-12-02",
+    "source": "sample",
+    "verified": false
+  }
+]

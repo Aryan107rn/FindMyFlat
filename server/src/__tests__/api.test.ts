@@ -1,0 +1,120 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createApp } from '../app.js';
+import { ListingStore } from '../store.js';
+
+const tempDirs: string[] = [];
+
+async function makeTempApp() {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'findmyflat-test-'));
+  const file = path.join(dir, 'listings.json');
+  tempDirs.push(dir);
+  const store = new ListingStore(file);
+  return createApp(store);
+}
+
+afterEach(async () => {
+  await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
+});
+
+describe('FindMyFlat Nagpur Express API', () => {
+  it('returns 80 Nagpur localities and the 5 illustrative sample listings initially', async () => {
+    const app = await makeTempApp();
+    const res = await request(app).get('/api/listings');
+    expect(res.status).toBe(200);
+    expect(res.body.city.id).toBe('nagpur');
+    expect(res.body.city.localities).toHaveLength(80);
+    expect(res.body.listings).toHaveLength(5);
+    expect(res.body.sampleCount).toBe(5);
+  });
+
+  it('creates a Nagpur listing using locality_id and auto-resolves lat/lng when null', async () => {
+    const app = await makeTempApp();
+    const createRes = await request(app).post('/api/listings').send({
+      locality_id: 'pratap-nagar',
+      type: 'flat',
+      bhk: 2,
+      title: '2 BHK near Subhash Nagar Metro',
+      rent: 18500,
+      deposit: 37000,
+      area_sqft: 1050,
+      furnishing: 'semi-furnished',
+      available_for: ['family'],
+      amenities: ['lift', 'parking'],
+      lat: null,
+      lng: null,
+      source: 'owner',
+      verified: true,
+    });
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.locality_id).toBe('pratap-nagar');
+    expect(createRes.body.locality_name).toBe('Pratap Nagar');
+    expect(createRes.body.lat).toBeGreaterThan(20.8);
+    expect(createRes.body.lng).toBeGreaterThan(78.85);
+
+    const listRes = await request(app).get('/api/listings?localityId=pratap-nagar');
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.listings).toHaveLength(1);
+  });
+
+  it('imports bulk JSON listings and clears illustrative samples', async () => {
+    const app = await makeTempApp();
+    const impRes = await request(app)
+      .post('/api/listings/import')
+      .send({
+        clearSamples: true,
+        listings: [
+          {
+            locality_id: 'bajaj-nagar',
+            type: 'room',
+            bhk: null,
+            title: 'Single Student Room in Bajaj Nagar',
+            rent: 6500,
+            deposit: 6500,
+            furnishing: 'basic',
+            available_for: ['students'],
+            amenities: ['wifi'],
+            source: 'owner',
+            verified: true,
+          },
+          {
+            locality_id: 'civil-lines',
+            type: 'flat',
+            bhk: 3,
+            title: '3 BHK Flat in Civil Lines',
+            rent: 35000,
+            deposit: 70000,
+            furnishing: 'furnished',
+            available_for: ['family'],
+            amenities: ['lift', 'parking', 'security'],
+            source: 'broker',
+            verified: true,
+          },
+        ],
+      });
+    expect(impRes.status).toBe(201);
+    expect(impRes.body.added).toBe(2);
+    expect(impRes.body.total).toBe(2);
+
+    const allRes = await request(app).get('/api/listings');
+    expect(allRes.body.sampleCount).toBe(0);
+    expect(allRes.body.total).toBe(2);
+  });
+
+  it('deletes a listing by id and clears samples via endpoint', async () => {
+    const app = await makeTempApp();
+    const delRes = await request(app).delete('/api/listings/sample-001');
+    expect(delRes.status).toBe(200);
+    expect(delRes.body.deleted).toBe(true);
+
+    const clearRes = await request(app).delete('/api/listings/samples');
+    expect(clearRes.status).toBe(200);
+    expect(clearRes.body.removed).toBe(4);
+
+    const afterRes = await request(app).get('/api/listings');
+    expect(afterRes.body.total).toBe(0);
+  });
+});
