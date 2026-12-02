@@ -121,10 +121,32 @@ export function App() {
     }
   }, [savedIds]);
 
-  const filteredListings = useMemo(() => {
+  const focusedLocality = useMemo(
+    () => (filters.localityId ? findLocality(filters.localityId) ?? null : null),
+    [filters.localityId],
+  );
+
+  const { displayedListings, isFallbackResults } = useMemo(() => {
     const matched = allListings.filter((item) => matchesListing(item, filters, savedIds));
-    return sortListings(matched, filters.sortBy);
-  }, [allListings, filters, savedIds]);
+    if (matched.length > 0) {
+      return { displayedListings: sortListings(matched, filters.sortBy), isFallbackResults: false };
+    }
+    if (allListings.length === 0) {
+      return { displayedListings: [], isFallbackResults: false };
+    }
+    // Never leave the user on a "No listings match" dead-end: show nearest or closest Nagpur options
+    const relaxedFilters: FilterCriteria = { ...filters, localityId: '', q: '' };
+    let pool = allListings.filter((item) => matchesListing(item, relaxedFilters, savedIds));
+    if (pool.length === 0) pool = [...allListings];
+
+    if (focusedLocality) {
+      const distSq = (l: Listing) => (l.lat - focusedLocality.lat) ** 2 + (l.lng - focusedLocality.lng) ** 2;
+      pool = [...pool].sort((a, b) => distSq(a) - distSq(b));
+    } else {
+      pool = sortListings(pool, filters.sortBy);
+    }
+    return { displayedListings: pool, isFallbackResults: true };
+  }, [allListings, filters, savedIds, focusedLocality]);
 
   const sampleCount = useMemo(() => allListings.filter((l) => l.is_sample).length, [allListings]);
 
@@ -133,12 +155,6 @@ export function App() {
     [allListings, selectedId],
   );
 
-  const focusedLocality = useMemo(
-    () => (filters.localityId ? findLocality(filters.localityId) ?? null : null),
-    [filters.localityId],
-  );
-
-  // Sync URL with selected place and key filters
   useEffect(() => {
     const url = new URL(window.location.href);
     const setOrDel = (k: string, v: string | null) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
@@ -232,7 +248,7 @@ export function App() {
   };
 
   const handleExportListings = () => {
-    const payload = JSON.stringify({ city: 'Nagpur', count: filteredListings.length, listings: filteredListings }, null, 2);
+    const payload = JSON.stringify({ city: 'Nagpur', count: displayedListings.length, listings: displayedListings }, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -240,7 +256,7 @@ export function App() {
     a.download = 'nagpur-listings.json';
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Exported ${filteredListings.length} listing(s)`);
+    showToast(`Exported ${displayedListings.length} listing(s)`);
   };
 
   const handleResetFilters = () => {
@@ -250,7 +266,7 @@ export function App() {
   return (
     <div className="app-root">
       <NagpurMap
-        listings={filteredListings}
+        listings={displayedListings}
         focusedLocality={focusedLocality}
         selectedId={selectedId}
         hoveredId={hoveredId}
@@ -288,7 +304,8 @@ export function App() {
 
       <ListingDrawer
         open={drawerOpen}
-        listings={filteredListings}
+        listings={displayedListings}
+        isFallbackResults={isFallbackResults}
         sampleCount={sampleCount}
         selectedListing={selectedListing}
         hoveredId={hoveredId}

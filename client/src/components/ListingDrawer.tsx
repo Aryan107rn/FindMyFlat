@@ -26,13 +26,13 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
-  Upload,
 } from 'lucide-react';
 import { PlaceDetailSheet } from './PlaceDetailSheet';
 
 interface ListingDrawerProps {
   open: boolean;
   listings: Listing[];
+  isFallbackResults: boolean;
   sampleCount: number;
   selectedListing: Listing | null;
   hoveredId: string | null;
@@ -55,6 +55,7 @@ interface ListingDrawerProps {
 export function ListingDrawer({
   open,
   listings,
+  isFallbackResults,
   sampleCount,
   selectedListing,
   hoveredId,
@@ -283,101 +284,91 @@ export function ListingDrawer({
                 </div>
               )}
 
-              {listings.length === 0 ? (
-                <div className="empty-state">
-                  <MapPin size={28} />
-                  <h3>No Nagpur listings match</h3>
-                  <p>
-                    {selectedLocality
-                      ? `No live listings in ${selectedLocality.name} yet. Check the indicative rent range above or add one.`
-                      : activeFiltersCount > 0 || filters.q
-                        ? 'Try loosening a filter or clearing your search.'
-                        : 'Add your Nagpur flats, rooms, or PGs manually or via JSON import.'}
-                  </p>
-                  <div className="empty-actions">
-                    {(activeFiltersCount > 0 || filters.q) && (
-                      <button type="button" className="btn-secondary" onClick={onResetFilters}>
-                        Reset filters
-                      </button>
-                    )}
-                    <button type="button" className="btn-primary" onClick={onOpenAddModal}>
-                      <Upload size={15} />
-                      Add / Import
-                    </button>
+              {isFallbackResults && (
+                <div className="placeholder-banner">
+                  <MapPin size={15} />
+                  <div className="placeholder-text">
+                    <strong>
+                      {selectedLocality ? `Nearby properties around ${selectedLocality.name}` : 'Closest properties in Nagpur'}
+                    </strong>
+                    <span>Showing nearby Nagpur buildings & houses while matching your search.</span>
                   </div>
+                  <button type="button" className="link-btn" onClick={onResetFilters}>
+                    Show all
+                  </button>
                 </div>
-              ) : (
-                <ul className="listing-list">
-                  {listings.map((item) => {
-                    const isRoom = item.type === 'room' || item.type === 'pg' || item.type === 'studio_1rk';
-                    const isSaved = savedIds.has(item.id);
-                    const typeTag =
-                      item.type === 'flat' && item.bhk
-                        ? `${item.bhk} BHK`
-                        : PROPERTY_TYPE_LABELS[item.type];
-                    const specParts = [
-                      item.area_sqft ? `${item.area_sqft.toLocaleString('en-IN')} sq ft` : null,
-                      FURNISHING_LABELS[item.furnishing],
-                      item.available_for.length > 0 ? item.available_for.slice(0, 2).join(', ') : null,
-                    ].filter(Boolean);
-
-                    return (
-                      <li
-                        key={item.id}
-                        className={`listing-card ${hoveredId === item.id ? 'is-hovered' : ''}`}
-                        onMouseEnter={() => onHoverListing(item.id)}
-                        onMouseLeave={() => onHoverListing(null)}
-                        onClick={() => onSelectListing(item.id)}
-                      >
-                        <div className={`card-thumb ${isRoom ? 'thumb-room' : 'thumb-flat'}`}>
-                          {item.photos.length > 0 ? (
-                            <img src={item.photos[0]} alt={item.title} loading="lazy" />
-                          ) : isRoom ? (
-                            <BedDouble size={22} />
-                          ) : item.type === 'independent_house' ? (
-                            <Home size={22} />
-                          ) : (
-                            <Building2 size={22} />
-                          )}
-                        </div>
-
-                        <div className="card-content">
-                          <div className="card-top">
-                            <span className={`card-tag ${isRoom ? 'tag-room' : item.mode === 'buy' ? 'tag-buy' : 'tag-rent'}`}>
-                              {typeTag}
-                            </span>
-                            {item.verified && (
-                              <span className="card-verified" title="Verified">
-                                <BadgeCheck size={12} />
-                              </span>
-                            )}
-                            {item.is_sample && <span className="card-sample">Sample</span>}
-                            <button
-                              type="button"
-                              className={`card-save ${isSaved ? 'saved' : ''}`}
-                              aria-label={isSaved ? 'Unsave' : 'Save'}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleSave(item.id);
-                              }}
-                            >
-                              <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
-                            </button>
-                          </div>
-
-                          <h3 className="card-title">{item.title}</h3>
-                          <div className="card-loc">{item.locality_name}, Nagpur</div>
-
-                          <div className="card-bottom">
-                            <strong className="card-price">{formatINR(item.rent, item.mode)}</strong>
-                            <span className="card-specs">{specParts.join(' · ')}</span>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
               )}
+
+              <ul className="listing-list">
+                {listings.map((item) => {
+                  const isRoom = item.type === 'room' || item.type === 'pg' || item.type === 'studio_1rk';
+                  const isSaved = savedIds.has(item.id);
+                  const typeTag =
+                    item.type === 'flat' && item.bhk
+                      ? `${item.bhk} BHK`
+                      : PROPERTY_TYPE_LABELS[item.type];
+                  const specParts = [
+                    item.area_sqft ? `${item.area_sqft.toLocaleString('en-IN')} sq ft` : null,
+                    FURNISHING_LABELS[item.furnishing],
+                    item.available_for.length > 0 ? item.available_for.slice(0, 2).join(', ') : null,
+                  ].filter(Boolean);
+
+                  return (
+                    <li
+                      key={item.id}
+                      className={`listing-card ${hoveredId === item.id ? 'is-hovered' : ''}`}
+                      onMouseEnter={() => onHoverListing(item.id)}
+                      onMouseLeave={() => onHoverListing(null)}
+                      onClick={() => onSelectListing(item.id)}
+                    >
+                      <div className={`card-thumb ${isRoom ? 'thumb-room' : 'thumb-flat'}`}>
+                        {item.photos.length > 0 ? (
+                          <img src={item.photos[0]} alt={item.title} loading="lazy" />
+                        ) : isRoom ? (
+                          <BedDouble size={22} />
+                        ) : item.type === 'independent_house' ? (
+                          <Home size={22} />
+                        ) : (
+                          <Building2 size={22} />
+                        )}
+                      </div>
+
+                      <div className="card-content">
+                        <div className="card-top">
+                          <span className={`card-tag ${isRoom ? 'tag-room' : item.mode === 'buy' ? 'tag-buy' : 'tag-rent'}`}>
+                            {typeTag}
+                          </span>
+                          {item.verified && (
+                            <span className="card-verified" title="Verified">
+                              <BadgeCheck size={12} />
+                            </span>
+                          )}
+                          {item.is_sample && <span className="card-sample">Sample</span>}
+                          <button
+                            type="button"
+                            className={`card-save ${isSaved ? 'saved' : ''}`}
+                            aria-label={isSaved ? 'Unsave' : 'Save'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleSave(item.id);
+                            }}
+                          >
+                            <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+
+                        <h3 className="card-title">{item.title}</h3>
+                        <div className="card-loc">{item.locality_name}, Nagpur</div>
+
+                        <div className="card-bottom">
+                          <strong className="card-price">{formatINR(item.rent, item.mode)}</strong>
+                          <span className="card-specs">{specParts.join(' · ')}</span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </>
           ) : (
             <div className="areas-panel">

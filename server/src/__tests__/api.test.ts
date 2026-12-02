@@ -21,15 +21,17 @@ afterEach(async () => {
 });
 
 describe('FindMyFlat Nagpur Express API', () => {
-  it('returns 80 Nagpur localities and the 4 sample listings (3 flats + 1 house) initially', async () => {
+  it('returns 80 Nagpur localities and the initial Nagpur buildings, houses, and rooms', async () => {
     const app = await makeTempApp();
     const res = await request(app).get('/api/listings');
     expect(res.status).toBe(200);
     expect(res.body.city.id).toBe('nagpur');
     expect(res.body.city.localities).toHaveLength(80);
-    expect(res.body.listings).toHaveLength(4);
+    expect(res.body.listings).toHaveLength(18);
     expect(res.body.listings.some((l: { type: string }) => l.type === 'independent_house')).toBe(true);
-    expect(res.body.sampleCount).toBe(4);
+    expect(res.body.listings.some((l: { type: string }) => l.type === 'flat')).toBe(true);
+    expect(res.body.listings.some((l: { type: string }) => l.type === 'pg')).toBe(true);
+    expect(res.body.sampleCount).toBe(0);
   });
 
   it('creates a Nagpur listing using locality_id and auto-resolves lat/lng when null', async () => {
@@ -58,15 +60,16 @@ describe('FindMyFlat Nagpur Express API', () => {
 
     const listRes = await request(app).get('/api/listings?localityId=pratap-nagar');
     expect(listRes.status).toBe(200);
-    expect(listRes.body.listings).toHaveLength(1);
+    expect(listRes.body.listings).toHaveLength(2);
+    expect(listRes.body.listings[0].id).toBe(createRes.body.id);
   });
 
-  it('imports bulk JSON listings and clears illustrative samples', async () => {
+  it('imports bulk JSON listings with replaceAll', async () => {
     const app = await makeTempApp();
     const impRes = await request(app)
       .post('/api/listings/import')
       .send({
-        clearSamples: true,
+        replaceAll: true,
         listings: [
           {
             locality_id: 'bajaj-nagar',
@@ -105,17 +108,13 @@ describe('FindMyFlat Nagpur Express API', () => {
     expect(allRes.body.total).toBe(2);
   });
 
-  it('deletes a listing by id and clears samples via endpoint', async () => {
+  it('deletes a listing by id', async () => {
     const app = await makeTempApp();
-    const delRes = await request(app).delete('/api/listings/sample-001');
+    const delRes = await request(app).delete('/api/listings/ngp-flat-001');
     expect(delRes.status).toBe(200);
     expect(delRes.body.deleted).toBe(true);
 
-    const clearRes = await request(app).delete('/api/listings/samples');
-    expect(clearRes.status).toBe(200);
-    expect(clearRes.body.removed).toBe(3);
-
     const afterRes = await request(app).get('/api/listings');
-    expect(afterRes.body.total).toBe(0);
+    expect(afterRes.body.total).toBe(17);
   });
 });
