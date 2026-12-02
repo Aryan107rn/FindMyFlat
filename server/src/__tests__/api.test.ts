@@ -26,12 +26,31 @@ describe('FindMyFlat Nagpur Express API', () => {
     const res = await request(app).get('/api/listings');
     expect(res.status).toBe(200);
     expect(res.body.city.id).toBe('nagpur');
-    expect(res.body.city.localities).toHaveLength(96);
-    expect(res.body.listings).toHaveLength(54);
+    expect(res.body.city.localities).toHaveLength(163);
+    expect(res.body.listings).toHaveLength(354);
     expect(res.body.listings.some((l: { type: string }) => l.type === 'independent_house')).toBe(true);
     expect(res.body.listings.some((l: { type: string }) => l.type === 'flat')).toBe(true);
     expect(res.body.listings.some((l: { type: string }) => l.type === 'pg')).toBe(true);
-    expect(res.body.sampleCount).toBe(0);
+    expect(res.body.sampleCount).toBe(300);
+    expect(res.body.listings.find((l: { id: string }) => l.id === 'NGP-001-FLT-1001')).toMatchObject({
+      locality_id: 'ajni',
+      locality_name: 'Ajni',
+      type: 'flat',
+      rent: 10400,
+      is_sample: true,
+      verified: false,
+      contact: null,
+      photos: [],
+      data_source: 'User-provided dataset (unverified)',
+      available_from: '2026-12-05',
+      maintenance_monthly: 500,
+    });
+    expect(res.body.listings.find((l: { id: string }) => l.id === 'NGP-001-HOM-1002').type).toBe('independent_house');
+    expect(res.body.listings.find((l: { id: string }) => l.id === 'NGP-001-PG-1003')).toMatchObject({
+      type: 'pg',
+      gender_preference: 'Unisex',
+      sharing_type: ['Single Sharing', 'Double Sharing', 'Triple Sharing'],
+    });
     expect(res.body.listings.find((l: { id: string }) => l.id === 'NGP-002')).toMatchObject({
       locality_id: 'shilpa-society',
       locality_name: 'Shilpa Society',
@@ -47,8 +66,17 @@ describe('FindMyFlat Nagpur Express API', () => {
     expect(areaRes.body.listings).toHaveLength(1);
     expect(areaRes.body.listings[0].id).toBe('NGP-002');
 
+    const importedAreaRes = await request(app).get('/api/listings?localityId=bhadewadi');
+    expect(importedAreaRes.body.listings).toHaveLength(3);
+    expect(importedAreaRes.body.listings.every((l: { locality_id: string }) => l.locality_id === 'bhadewadi')).toBe(true);
+
     const datasetRes = await request(app).get('/api/dataset');
-    expect(datasetRes.body.rental_source).toMatchObject({ name: 'Square Yards', listings: 54 });
+    expect(datasetRes.body.rental_sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'Square Yards', listings: 54, verified: false }),
+        expect.objectContaining({ name: 'User-provided dataset (unverified)', listings: 300, verified: false }),
+      ]),
+    );
   });
 
   it('creates a Nagpur listing using locality_id and auto-resolves lat/lng when null', async () => {
@@ -77,7 +105,7 @@ describe('FindMyFlat Nagpur Express API', () => {
 
     const listRes = await request(app).get('/api/listings?localityId=pratap-nagar');
     expect(listRes.status).toBe(200);
-    expect(listRes.body.listings).toHaveLength(1);
+    expect(listRes.body.listings).toHaveLength(4);
     expect(listRes.body.listings[0].id).toBe(createRes.body.id);
   });
 
@@ -132,6 +160,6 @@ describe('FindMyFlat Nagpur Express API', () => {
     expect(delRes.body.deleted).toBe(true);
 
     const afterRes = await request(app).get('/api/listings');
-    expect(afterRes.body.total).toBe(53);
+    expect(afterRes.body.total).toBe(353);
   });
 });

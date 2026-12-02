@@ -89,6 +89,12 @@ export interface Listing {
   data_source?: string | null;
   source_url?: string | null;
   pg_details?: Record<string, unknown> | null;
+  available_from?: string | null;
+  maintenance_monthly?: number | null;
+  pincode?: string | null;
+  landmarks?: string[];
+  gender_preference?: string | null;
+  sharing_type?: string[];
 }
 
 export type CreateListingInput = Omit<Listing, 'id' | 'posted_on'> & {

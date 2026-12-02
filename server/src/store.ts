@@ -17,6 +17,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_DATA_FILE = path.resolve(__dirname, '../data/nagpur-listings.json');
 const CANONICAL_DATA_FILE = path.resolve(__dirname, '../data/nagpur-rentals-complete.json');
+const ALL_AREAS_DATA_FILE = path.resolve(__dirname, '../data/nagpur-all-areas-rentals.json');
 
 const VALID_TYPES = new Set<PropertyType>(['flat', 'room', 'pg', 'independent_house', 'studio_1rk']);
 const VALID_FURNISHING = new Set<FurnishingType>(['unfurnished', 'semi-furnished', 'furnished', 'basic']);
@@ -34,17 +35,18 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     throw new Error('Listing title is required');
   }
 
-  const rawLocalityRef = String(raw.locality_id ?? raw.locality ?? existing?.locality_id ?? 'sitabuldi').trim();
+  const rawLocation = raw.location && typeof raw.location === 'object' ? raw.location as Record<string, unknown> : {};
+  const rawLocalityRef = String(raw.locality_id ?? raw.locality ?? rawLocation.locality ?? existing?.locality_id ?? 'sitabuldi').trim();
   const matchedLoc = findLocality(rawLocalityRef);
   const locality_id = matchedLoc?.id ?? (rawLocalityRef.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'sitabuldi');
   const locality_name = matchedLoc?.name ?? String(raw.locality_name ?? raw.locality ?? existing?.locality_name ?? rawLocalityRef);
 
-  const rawType = String(raw.type ?? raw.property_type ?? existing?.type ?? 'flat');
-  const mappedType = rawType === 'apartment' || rawType === 'builder_floor' ? 'flat' : rawType === 'villa' ? 'independent_house' : rawType === 'studio' ? 'studio_1rk' : rawType;
+  const rawType = String(raw.type ?? raw.property_type ?? existing?.type ?? 'flat').toLowerCase();
+  const mappedType = rawType === 'apartment' || rawType === 'builder_floor' ? 'flat' : rawType === 'home' || rawType === 'villa' ? 'independent_house' : rawType === 'studio' ? 'studio_1rk' : rawType;
   const type: PropertyType = VALID_TYPES.has(mappedType as PropertyType) ? mappedType as PropertyType : 'flat';
   const mode = raw.mode === 'buy' ? 'buy' : raw.mode === 'rent' ? 'rent' : existing?.mode ?? 'rent';
 
-  const rentVal = Number(raw.rent ?? raw.price ?? existing?.rent);
+  const rentVal = Number(raw.rent ?? raw.monthly_rent ?? raw.price ?? existing?.rent);
   if (!Number.isFinite(rentVal) || rentVal < 0) {
     throw new Error(`Valid non-negative rent/price is required for "${title}"`);
   }
@@ -52,8 +54,8 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
   const coords = raw.coordinates;
   const coordinateObject = coords && typeof coords === 'object' && !Array.isArray(coords) ? coords as Record<string, unknown> : null;
   const coordinateArray = Array.isArray(coords) ? coords : [];
-  let lat = Number(raw.lat ?? coordinateObject?.lat ?? coordinateArray[0] ?? raw.latitude ?? existing?.lat);
-  let lng = Number(raw.lng ?? coordinateObject?.lng ?? coordinateArray[1] ?? raw.longitude ?? existing?.lng);
+  let lat = Number(raw.lat ?? coordinateObject?.lat ?? coordinateArray[0] ?? raw.latitude ?? rawLocation.latitude ?? existing?.lat);
+  let lng = Number(raw.lng ?? coordinateObject?.lng ?? coordinateArray[1] ?? raw.longitude ?? rawLocation.longitude ?? existing?.lng);
   if (!isWithinNagpurBounds(lat, lng)) {
     const baseLat = matchedLoc ? matchedLoc.lat : NAGPUR_CITY.center[1];
     const baseLng = matchedLoc ? matchedLoc.lng : NAGPUR_CITY.center[0];
@@ -69,14 +71,17 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
       ? 'furnished'
       : 'semi-furnished';
 
-  const preferences = raw.available_for ?? raw.tenant_preferences;
+  const preferences = raw.available_for ?? raw.tenant_preferences ?? raw.preferred_tenants;
   const available_for = Array.isArray(preferences)
-    ? (preferences.map((x) => String(x).trim()).filter(Boolean) as AvailableForOption[])
+    ? (preferences.map((x) => String(x).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')).filter(Boolean) as AvailableForOption[])
     : existing?.available_for ?? [];
 
-  const rawAmenities = raw.amenities ?? raw.facilities;
-  const amenities = Array.isArray(rawAmenities)
-    ? rawAmenities.map((a) => String(a).trim()).filter(Boolean)
+  const rawAmenities = [
+    ...(Array.isArray(raw.amenities) ? raw.amenities : []),
+    ...(Array.isArray(raw.facilities) ? raw.facilities : []),
+  ];
+  const amenities = rawAmenities.length > 0
+    ? [...new Set(rawAmenities.map((a) => String(a).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')).filter(Boolean))]
     : existing?.amenities ?? [];
 
   const photos = Array.isArray(raw.photos)
@@ -86,13 +91,15 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
       : existing?.photos ?? [];
 
   const rawBhk = raw.bhk !== undefined ? raw.bhk : raw.bedrooms !== undefined ? raw.bedrooms : existing?.bhk;
-  const bhk = rawBhk === null || rawBhk === '' || rawBhk === undefined ? null : Number(rawBhk);
+  const bhkNumber = typeof rawBhk === 'string' ? rawBhk.match(/\d+/)?.[0] : rawBhk;
+  const bhk = rawBhk === null || rawBhk === '' || rawBhk === undefined ? null : Number(bhkNumber);
 
   const rawArea = raw.area_sqft !== undefined ? raw.area_sqft : raw.areaSqft !== undefined ? raw.areaSqft : existing?.area_sqft;
   const area_sqft = rawArea === null || rawArea === '' || rawArea === undefined ? null : Number(rawArea);
 
   const rawDeposit = raw.deposit !== undefined ? raw.deposit : raw.security_deposit !== undefined ? raw.security_deposit : existing?.deposit;
   const deposit = rawDeposit === null || rawDeposit === '' || rawDeposit === undefined ? null : Number(rawDeposit);
+  const rawLandmarks = raw.landmarks ?? rawLocation.landmarks;
 
   const is_sample = Boolean(raw.is_sample ?? raw.isPlaceholder ?? existing?.is_sample ?? false);
   const listedBy = raw.listed_by === 'agent' ? 'broker' : raw.listed_by;
@@ -130,7 +137,7 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     furnishing,
     available_for,
     amenities,
-    address: String(raw.address ?? existing?.address ?? `${locality_name}, Nagpur`).trim(),
+    address: String(raw.address ?? rawLocation.address ?? existing?.address ?? `${locality_name}, Nagpur`).trim(),
     lat,
     lng,
     contact,
@@ -147,6 +154,12 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     data_source: String(raw.data_source ?? existing?.data_source ?? (typeof raw.source === 'string' && !['owner', 'broker', 'sample'].includes(raw.source) ? raw.source : '')).trim() || null,
     source_url: String(raw.source_url ?? existing?.source_url ?? '').trim() || null,
     pg_details: raw.pg_details && typeof raw.pg_details === 'object' ? raw.pg_details as Record<string, unknown> : existing?.pg_details ?? null,
+    available_from: raw.available_from == null ? existing?.available_from ?? null : String(raw.available_from),
+    maintenance_monthly: raw.maintenance_monthly === null ? null : Number.isFinite(Number(raw.maintenance_monthly)) ? Number(raw.maintenance_monthly) : existing?.maintenance_monthly ?? null,
+    pincode: String(raw.pincode ?? rawLocation.pincode ?? existing?.pincode ?? '').trim() || null,
+    landmarks: Array.isArray(rawLandmarks) ? rawLandmarks.map(String) : existing?.landmarks ?? [],
+    gender_preference: String(raw.gender_preference ?? existing?.gender_preference ?? '').trim() || null,
+    sharing_type: Array.isArray(raw.sharing_type) ? raw.sharing_type.map(String) : existing?.sharing_type ?? [],
   };
 }
 
@@ -159,25 +172,56 @@ export class ListingStore {
   }
 
   private async seedCanonicalListings(): Promise<Listing[]> {
+    const seeded: Listing[] = [];
     try {
       const content = await fs.readFile(CANONICAL_DATA_FILE, 'utf-8');
       const dataset = JSON.parse(content) as { metadata?: Record<string, unknown>; listings?: Record<string, unknown>[] };
-      if (Array.isArray(dataset.listings)) {
-        return dataset.listings.map((raw) => {
-          const normalized = normalizeListingInput({
-            ...raw,
-            data_source: dataset.metadata?.source ?? 'Square Yards',
-            source_url: dataset.metadata?.source_url,
-            posted_on: dataset.metadata?.retrieved_on,
-            is_sample: false,
-          });
-          return { ...normalized, id: normalized.id!, posted_on: normalized.posted_on || new Date().toISOString().slice(0, 10) };
+      for (const raw of dataset.listings ?? []) {
+        const normalized = normalizeListingInput({
+          ...raw,
+          data_source: dataset.metadata?.source ?? 'Square Yards',
+          source_url: dataset.metadata?.source_url,
+          posted_on: dataset.metadata?.retrieved_on,
+          is_sample: false,
         });
+        seeded.push({ ...normalized, id: normalized.id!, posted_on: normalized.posted_on || new Date().toISOString().slice(0, 10) });
       }
     } catch {
-      // No demo seed is used if the bundled source dataset is unavailable.
+      // Continue with any other bundled dataset that is available.
     }
-    return [];
+
+    try {
+      const content = await fs.readFile(ALL_AREAS_DATA_FILE, 'utf-8');
+      const dataset = JSON.parse(content) as { metadata?: Record<string, unknown>; listings?: Record<string, unknown>[] };
+      for (const raw of dataset.listings ?? []) {
+        const location = raw.location && typeof raw.location === 'object' ? raw.location as Record<string, unknown> : {};
+        const normalized = normalizeListingInput({
+          ...raw,
+          type: raw.property_type,
+          rent: raw.monthly_rent,
+          locality: location.locality,
+          address: location.address,
+          lat: location.latitude,
+          lng: location.longitude,
+          landmarks: location.landmarks,
+          pincode: location.pincode,
+          photos: [],
+          contact: null,
+          source: 'sample',
+          data_source: 'User-provided dataset (unverified)',
+          source_url: null,
+          posted_on: dataset.metadata?.last_updated,
+          is_sample: true,
+          verified: false,
+          description: 'Unverified listing data supplied by the user. Confirm availability and details before relying on this listing.',
+        });
+        seeded.push({ ...normalized, id: normalized.id!, posted_on: normalized.posted_on || new Date().toISOString().slice(0, 10) });
+      }
+    } catch {
+      // Do not fabricate fallback listings if the supplied dataset is missing.
+    }
+
+    return seeded;
   }
 
   private async ensureInitialized(): Promise<Listing[]> {
@@ -191,7 +235,7 @@ export class ListingStore {
         });
       }
     } catch {
-      // file missing or unreadable: seed initial Nagpur listings
+      // File missing or unreadable: seed from the bundled rental datasets
     }
     const seededListings = await this.seedCanonicalListings();
     await this.save(seededListings);

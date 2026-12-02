@@ -141,6 +141,7 @@ export function PlaceDetailSheet({
           <MapPin size={15} />
           <span>
             {listing.address || `${listing.locality_name}, Nagpur`}
+            {listing.pincode ? ` · ${listing.pincode}` : ''}
             {locality ? ` · ${locality.zone}` : ''}
           </span>
         </div>
@@ -149,8 +150,9 @@ export function PlaceDetailSheet({
           <div>
             <div className="detail-price">{formatINR(listing.rent, listing.mode)}</div>
             <div className="detail-price-sub">
-              {listing.deposit ? `Deposit ${formatINR(listing.deposit)}` : 'Nagpur'} ·{' '}
-              <span className="cap">Listed by {listing.source}</span>
+              {listing.deposit ? `Deposit ${formatINR(listing.deposit)}` : 'Nagpur'}
+              {listing.maintenance_monthly != null ? ` · Maintenance ${formatINR(listing.maintenance_monthly)}/mo` : ''} ·{' '}
+              <span className="cap">{listing.source === 'sample' ? 'Unverified listing' : `Listed by ${listing.source}`}</span>
             </div>
           </div>
           <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="directions-btn">
@@ -221,6 +223,29 @@ export function PlaceDetailSheet({
             </div>
           </div>
         </div>
+
+        {listing.available_from && (
+          <section className="detail-sec">
+            <h3>Availability</h3>
+            <p>Available from {listing.available_from}</p>
+          </section>
+        )}
+
+        {(listing.gender_preference || listing.sharing_type?.length) && (
+          <section className="detail-sec">
+            <h3>PG Preferences</h3>
+            <p>
+              {[listing.gender_preference, ...(listing.sharing_type ?? [])].filter(Boolean).join(' · ')}
+            </p>
+          </section>
+        )}
+
+        {listing.landmarks?.length ? (
+          <section className="detail-sec">
+            <h3>Nearby landmarks</h3>
+            <p>{listing.landmarks.join(' · ')}</p>
+          </section>
+        ) : null}
 
         {listing.available_for.length > 0 && (
           <section className="detail-sec">
