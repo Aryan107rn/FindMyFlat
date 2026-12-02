@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   AVAILABLE_FOR_LABELS,
   findLocality,
@@ -18,6 +19,7 @@ import {
   Home,
   MapPin,
   Navigation,
+  Pencil,
   Phone,
   Share2,
   Sparkles,
@@ -31,6 +33,7 @@ interface PlaceDetailSheetProps {
   isSaved: boolean;
   onToggleSave: (id: string) => void;
   onBack: () => void;
+  onEdit: (listing: Listing) => void;
   onDelete: (id: string) => void;
   onShare: (listing: Listing) => void;
 }
@@ -40,9 +43,16 @@ export function PlaceDetailSheet({
   isSaved,
   onToggleSave,
   onBack,
+  onEdit,
   onDelete,
   onShare,
 }: PlaceDetailSheetProps) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    setConfirmDelete(false);
+  }, [listing.id]);
+
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`;
   const isRoom = listing.type === 'room' || listing.type === 'pg' || listing.type === 'studio_1rk';
   const locality = findLocality(listing.locality_id);
@@ -64,6 +74,15 @@ export function PlaceDetailSheet({
         <div className="detail-nav-actions">
           <button
             type="button"
+            className="icon-pill"
+            title="Edit listing"
+            aria-label="Edit listing"
+            onClick={() => onEdit(listing)}
+          >
+            <Pencil size={15} />
+          </button>
+          <button
+            type="button"
             className={`icon-pill ${isSaved ? 'saved' : ''}`}
             title={isSaved ? 'Remove from saved' : 'Save place'}
             onClick={() => onToggleSave(listing.id)}
@@ -73,9 +92,26 @@ export function PlaceDetailSheet({
           <button type="button" className="icon-pill" title="Share link" onClick={() => onShare(listing)}>
             <Share2 size={16} />
           </button>
-          <button type="button" className="icon-pill danger" title="Delete listing" onClick={() => onDelete(listing.id)}>
-            <Trash2 size={16} />
-          </button>
+          {confirmDelete ? (
+            <button
+              type="button"
+              className="confirm-del-btn"
+              onClick={() => onDelete(listing.id)}
+              onBlur={() => setConfirmDelete(false)}
+            >
+              Confirm delete
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="icon-pill danger"
+              title="Delete listing"
+              aria-label="Delete listing"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 size={16} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -196,13 +232,45 @@ export function PlaceDetailSheet({
               <strong>{locality.name} Indicative Rents</strong>
               <span className="tier-pill">{TIER_LABELS[locality.tier]}</span>
             </div>
-            <p className="bench-note">{locality.note} · {locality.zone}</p>
+            <p className="bench-note">
+              {locality.note} · {locality.zone}
+            </p>
             <div className="bench-grid">
-              <div><small>PG / Room</small><span>{formatINR(locality.indicative_rent_inr_per_month.pg_room_bed.min)}–{formatINR(locality.indicative_rent_inr_per_month.pg_room_bed.max)}</span></div>
-              <div><small>1 RK</small><span>{formatINR(locality.indicative_rent_inr_per_month['1rk_studio'].min)}–{formatINR(locality.indicative_rent_inr_per_month['1rk_studio'].max)}</span></div>
-              <div><small>1 BHK</small><span>{formatINR(locality.indicative_rent_inr_per_month['1bhk'].min)}–{formatINR(locality.indicative_rent_inr_per_month['1bhk'].max)}</span></div>
-              <div><small>2 BHK</small><span>{formatINR(locality.indicative_rent_inr_per_month['2bhk'].min)}–{formatINR(locality.indicative_rent_inr_per_month['2bhk'].max)}</span></div>
-              <div><small>3 BHK</small><span>{formatINR(locality.indicative_rent_inr_per_month['3bhk'].min)}–{formatINR(locality.indicative_rent_inr_per_month['3bhk'].max)}</span></div>
+              <div>
+                <small>PG / Room</small>
+                <span>
+                  {formatINR(locality.indicative_rent_inr_per_month.pg_room_bed.min)}–
+                  {formatINR(locality.indicative_rent_inr_per_month.pg_room_bed.max)}
+                </span>
+              </div>
+              <div>
+                <small>1 RK</small>
+                <span>
+                  {formatINR(locality.indicative_rent_inr_per_month['1rk_studio'].min)}–
+                  {formatINR(locality.indicative_rent_inr_per_month['1rk_studio'].max)}
+                </span>
+              </div>
+              <div>
+                <small>1 BHK</small>
+                <span>
+                  {formatINR(locality.indicative_rent_inr_per_month['1bhk'].min)}–
+                  {formatINR(locality.indicative_rent_inr_per_month['1bhk'].max)}
+                </span>
+              </div>
+              <div>
+                <small>2 BHK</small>
+                <span>
+                  {formatINR(locality.indicative_rent_inr_per_month['2bhk'].min)}–
+                  {formatINR(locality.indicative_rent_inr_per_month['2bhk'].max)}
+                </span>
+              </div>
+              <div>
+                <small>3 BHK</small>
+                <span>
+                  {formatINR(locality.indicative_rent_inr_per_month['3bhk'].min)}–
+                  {formatINR(locality.indicative_rent_inr_per_month['3bhk'].max)}
+                </span>
+              </div>
             </div>
           </section>
         )}

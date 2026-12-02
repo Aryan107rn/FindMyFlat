@@ -6,60 +6,71 @@ export type MapMode = 'light' | 'dark' | 'satellite';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 function listingColorExpr(role: 'site' | 'podium' | 'tower' | 'crown', isLight: boolean): ExpressionSpecification {
-  const flatPalette =
-    role === 'crown'
-      ? isLight
-        ? '#60a5fa'
-        : '#93c5fd'
-      : role === 'podium'
-        ? isLight
-          ? '#1e40af'
-          : '#1d4ed8'
-        : isLight
-          ? '#2563eb'
-          : '#3b82f6';
-
-  const housePalette =
-    role === 'crown'
-      ? isLight
-        ? '#5eead4'
-        : '#99f6e4'
-      : role === 'podium'
-        ? isLight
-          ? '#115e59'
-          : '#0f766e'
-        : isLight
-          ? '#0d9488'
-          : '#14b8a6';
-
-  const roomPalette =
-    role === 'crown'
-      ? isLight
-        ? '#fcd34d'
-        : '#fde68a'
-      : role === 'podium'
-        ? isLight
-          ? '#9a3412'
-          : '#c2410c'
-        : isLight
-          ? '#ea580c'
-          : '#f97316';
-
-  return [
-    'case',
-    ['boolean', ['feature-state', 'sel'], false],
-    role === 'crown' ? '#fef08a' : role === 'podium' ? '#ca8a04' : '#facc15',
-    ['boolean', ['feature-state', 'hov'], false],
-    role === 'crown' ? '#fef9c3' : role === 'podium' ? '#eab308' : '#fde047',
+  const normalColor: ExpressionSpecification = [
+    'match',
+    ['get', 'partKind'],
+    'lawn',
+    isLight ? '#86efac' : '#166534',
+    'wall',
+    isLight ? '#f8fafc' : '#cbd5e1',
+    'roof',
+    isLight ? '#dc2626' : '#ef4444',
+    'slab',
     [
       'match',
       ['get', 'propType'],
       'flat',
-      flatPalette,
+      isLight ? '#dbeafe' : '#93c5fd',
       'independent_house',
-      housePalette,
-      roomPalette,
+      isLight ? '#e2e8f0' : '#94a3b8',
+      isLight ? '#ffedd5' : '#fed7aa',
     ],
+    [
+      'match',
+      ['get', 'propType'],
+      'flat',
+      role === 'crown' ? (isLight ? '#38bdf8' : '#7dd3fc') : role === 'podium' ? (isLight ? '#1e3a8a' : '#1d4ed8') : isLight ? '#2563eb' : '#3b82f6',
+      'independent_house',
+      isLight ? '#0d9488' : '#14b8a6',
+      role === 'crown' ? (isLight ? '#fbbf24' : '#fde68a') : role === 'podium' ? (isLight ? '#9a3412' : '#c2410c') : isLight ? '#ea580c' : '#f97316',
+    ],
+  ];
+
+  const selectedColor: ExpressionSpecification = [
+    'match',
+    ['get', 'partKind'],
+    'lawn',
+    '#4ade80',
+    'roof',
+    '#f97316',
+    'slab',
+    '#fef9c3',
+    'wall',
+    '#ffffff',
+    '#facc15',
+  ];
+
+  const hoverColor: ExpressionSpecification = [
+    'match',
+    ['get', 'partKind'],
+    'lawn',
+    '#86efac',
+    'roof',
+    '#ef4444',
+    'slab',
+    '#fef08a',
+    'wall',
+    '#f8fafc',
+    '#fde047',
+  ];
+
+  return [
+    'case',
+    ['boolean', ['feature-state', 'sel'], false],
+    selectedColor,
+    ['boolean', ['feature-state', 'hov'], false],
+    hoverColor,
+    normalColor,
   ];
 }
 
@@ -213,7 +224,7 @@ export function buildMapStyle(mode: MapMode, show3dBuildings: boolean): StyleSpe
     );
   }
 
-  // Muted generic city buildings so FindMyFlat 3D models stand out distinctly
+  // Muted background city buildings so FindMyFlat 3D House & Building models stand out
   if (show3dBuildings && !isSat) {
     layers.push({
       id: 'buildings-3d',
@@ -225,12 +236,12 @@ export function buildMapStyle(mode: MapMode, show3dBuildings: boolean): StyleSpe
         'fill-extrusion-color': isLight ? '#dfdbd2' : '#1d2129',
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-        'fill-extrusion-opacity': isLight ? 0.48 : 0.62,
+        'fill-extrusion-opacity': isLight ? 0.45 : 0.58,
       },
     });
   }
 
-  // Distinct FindMyFlat 3D property models & plot pads
+  // Distinct FindMyFlat 3D House & Building Models
   layers.push(
     {
       id: 'listing-site-fill',
@@ -242,10 +253,10 @@ export function buildMapStyle(mode: MapMode, show3dBuildings: boolean): StyleSpe
         'fill-opacity': [
           'case',
           ['boolean', ['feature-state', 'sel'], false],
-          0.32,
+          0.3,
           ['boolean', ['feature-state', 'hov'], false],
-          0.26,
-          0.16,
+          0.24,
+          0.14,
         ],
       },
     },
@@ -306,7 +317,7 @@ export function buildMapStyle(mode: MapMode, show3dBuildings: boolean): StyleSpe
           'fill-extrusion-color': listingColorExpr('crown', isLight),
           'fill-extrusion-base': ['get', 'b'],
           'fill-extrusion-height': ['get', 'h'],
-          'fill-extrusion-opacity': 0.98,
+          'fill-extrusion-opacity': 0.99,
           'fill-extrusion-vertical-gradient': true,
         },
       },

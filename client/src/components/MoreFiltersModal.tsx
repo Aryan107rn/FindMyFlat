@@ -159,7 +159,23 @@ export function MoreFiltersModal({
           </div>
 
           <div className="filter-sec">
-            <div className="sec-label">Area (sq ft)</div>
+            <div className="sec-row">
+              <span className="sec-label">Minimum Area</span>
+              <strong className="pop-val">{filters.minSqft ? `${filters.minSqft.toLocaleString('en-IN')}+ sq ft` : 'Any'}</strong>
+            </div>
+            <input
+              type="range"
+              className="range-slider"
+              min={0}
+              max={2500}
+              step={100}
+              value={filters.minSqft ?? 0}
+              aria-label="Minimum area slider"
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                onChange({ ...filters, minSqft: v <= 0 ? null : v });
+              }}
+            />
             <div className="two-col">
               <input
                 type="number"

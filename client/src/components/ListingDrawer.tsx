@@ -20,6 +20,7 @@ import {
   Bookmark,
   Building2,
   ChevronUp,
+  Download,
   Home,
   MapPin,
   Plus,
@@ -43,8 +44,10 @@ interface ListingDrawerProps {
   onSelectLocality: (loc: NagpurLocality) => void;
   onHoverListing: (id: string | null) => void;
   onToggleSave: (id: string) => void;
+  onEditListing: (listing: Listing) => void;
   onDeleteListing: (id: string) => void;
   onShareListing: (listing: Listing) => void;
+  onExportListings: () => void;
   onClearSamples: () => void;
   onOpenAddModal: () => void;
 }
@@ -63,8 +66,10 @@ export function ListingDrawer({
   onSelectLocality,
   onHoverListing,
   onToggleSave,
+  onEditListing,
   onDeleteListing,
   onShareListing,
+  onExportListings,
   onClearSamples,
   onOpenAddModal,
 }: ListingDrawerProps) {
@@ -113,6 +118,7 @@ export function ListingDrawer({
           isSaved={savedIds.has(selectedListing.id)}
           onToggleSave={onToggleSave}
           onBack={() => onSelectListing(null)}
+          onEdit={onEditListing}
           onDelete={onDeleteListing}
           onShare={onShareListing}
         />
@@ -208,7 +214,68 @@ export function ListingDrawer({
 
               {(activeFiltersCount > 0 || filters.q) && (
                 <div className="active-bar">
-                  <span>{activeFiltersCount + (filters.q ? 1 : 0)} active filter(s)</span>
+                  <div className="active-chips">
+                    {filters.q && (
+                      <button type="button" className="active-pill" onClick={() => onChangeFilters({ ...filters, q: '' })}>
+                        “{filters.q}” ×
+                      </button>
+                    )}
+                    {filters.types.length > 0 && (
+                      <button type="button" className="active-pill" onClick={() => onChangeFilters({ ...filters, types: [] })}>
+                        {filters.types.map((t) => PROPERTY_TYPE_LABELS[t]).join(', ')} ×
+                      </button>
+                    )}
+                    {filters.bhk.length > 0 && (
+                      <button type="button" className="active-pill" onClick={() => onChangeFilters({ ...filters, bhk: [] })}>
+                        {filters.bhk.join(', ')} BHK ×
+                      </button>
+                    )}
+                    {(filters.minPrice != null || filters.maxPrice != null) && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, minPrice: null, maxPrice: null })}
+                      >
+                        {filters.minPrice ? formatINR(filters.minPrice) : '₹0'}–{filters.maxPrice ? formatINR(filters.maxPrice) : 'Any'} ×
+                      </button>
+                    )}
+                    {filters.furnishing !== 'all' && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, furnishing: 'all' })}
+                      >
+                        {FURNISHING_LABELS[filters.furnishing]} ×
+                      </button>
+                    )}
+                    {filters.availableFor !== 'all' && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, availableFor: 'all' })}
+                      >
+                        For: {filters.availableFor.replace('_', ' ')} ×
+                      </button>
+                    )}
+                    {filters.minSqft != null && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, minSqft: null })}
+                      >
+                        {filters.minSqft}+ sq ft ×
+                      </button>
+                    )}
+                    {selectedLocality && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, localityId: '' })}
+                      >
+                        {selectedLocality.name} ×
+                      </button>
+                    )}
+                  </div>
                   <button type="button" className="link-btn" onClick={onResetFilters}>
                     <RotateCcw size={13} />
                     Reset
@@ -356,10 +423,22 @@ export function ListingDrawer({
           )}
 
           <div className="drawer-footer">
-            <button type="button" className="footer-add-btn" onClick={onOpenAddModal}>
-              <Plus size={16} />
-              Add Flat / Room or Import JSON
-            </button>
+            <div className="drawer-footer-row">
+              <button type="button" className="footer-add-btn" onClick={onOpenAddModal}>
+                <Plus size={16} />
+                Add / Import JSON
+              </button>
+              <button
+                type="button"
+                className="footer-export-btn"
+                title="Export filtered listings as JSON"
+                onClick={onExportListings}
+                disabled={listings.length === 0}
+              >
+                <Download size={15} />
+                Export
+              </button>
+            </div>
             <p className="disclaimer-note" title={NAGPUR_META.disclaimer}>
               Indicative Nagpur locality rent ranges; sample entries are illustrative only.
             </p>

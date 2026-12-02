@@ -88,62 +88,36 @@
     "verified": false
   },
   {
-    "id": "sample-004",
+    "id": "sample-house-001",
     "is_sample": true,
-    "locality_id": "hingna-road",
-    "locality_name": "Hingna Road",
-    "type": "room",
+    "locality_id": "civil-lines",
+    "locality_name": "Civil Lines",
+    "type": "independent_house",
     "mode": "rent",
-    "bhk": null,
-    "title": "Single room near colleges",
-    "rent": 4500,
-    "deposit": 9000,
-    "area_sqft": null,
-    "furnishing": "basic",
+    "bhk": 3,
+    "title": "3 BHK independent house with garden",
+    "rent": 34000,
+    "deposit": 68000,
+    "area_sqft": 2100,
+    "furnishing": "semi-furnished",
     "available_for": [
-      "students"
+      "family",
+      "company_lease"
     ],
     "amenities": [
-      "wifi"
+      "parking",
+      "water_24x7",
+      "balcony",
+      "security"
     ],
-    "address": "Hingna Road, Nagpur",
-    "lat": 21.11298,
-    "lng": 79.004039,
+    "address": "Civil Lines, Nagpur",
+    "lat": 21.1536,
+    "lng": 79.0686,
     "contact": null,
     "photos": [],
     "posted_on": "2026-12-02",
     "source": "sample",
-    "verified": false
-  },
-  {
-    "id": "sample-005",
-    "is_sample": true,
-    "locality_id": "gokulpeth",
-    "locality_name": "Gokulpeth",
-    "type": "pg",
-    "mode": "rent",
-    "bhk": null,
-    "title": "PG bed, double sharing",
-    "rent": 5500,
-    "deposit": 5500,
-    "area_sqft": null,
-    "furnishing": "furnished",
-    "available_for": [
-      "students",
-      "bachelors"
-    ],
-    "amenities": [
-      "meals",
-      "wifi",
-      "laundry"
-    ],
-    "address": "Gokulpeth, Nagpur",
-    "lat": 21.141288,
-    "lng": 79.054084,
-    "contact": null,
-    "photos": [],
-    "posted_on": "2026-12-02",
-    "source": "sample",
-    "verified": false
+    "verified": false,
+    "description": "Illustrative 3D house sample in Civil Lines with lawn, compound wall, and pitched roof."
   }
 ]

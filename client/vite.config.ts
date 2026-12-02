@@ -9,6 +9,16 @@ export default defineConfig({
       '@findmyflat/shared': path.resolve(__dirname, '../shared/src/index.ts'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          maplibre: ['maplibre-gl'],
+          react: ['react', 'react-dom'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

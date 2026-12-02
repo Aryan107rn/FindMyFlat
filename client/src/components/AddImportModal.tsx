@@ -10,6 +10,7 @@ import {
   type AvailableForOption,
   type CreateListingInput,
   type FurnishingType,
+  type Listing,
   type ListingSource,
   type PropertyType,
 } from '@findmyflat/shared';
@@ -17,10 +18,12 @@ import { Crosshair, FileJson, Plus, Upload, X } from 'lucide-react';
 
 interface AddImportModalProps {
   open: boolean;
+  editingListing: Listing | null;
   pickedCoords: { lat: number; lng: number } | null;
   onStartPickOnMap: () => void;
   onClose: () => void;
   onCreate: (input: CreateListingInput) => Promise<void>;
+  onUpdate: (id: string, patch: Partial<CreateListingInput>) => Promise<void>;
   onImport: (items: Record<string, unknown>[], clearSamples: boolean) => Promise<void>;
 }
 
@@ -65,10 +68,12 @@ const SAMPLE_JSON = JSON.stringify(
 
 export function AddImportModal({
   open,
+  editingListing,
   pickedCoords,
   onStartPickOnMap,
   onClose,
   onCreate,
+  onUpdate,
   onImport,
 }: AddImportModalProps) {
   const [tab, setTab] = useState<'single' | 'import'>('single');
@@ -92,9 +97,58 @@ export function AddImportModal({
   const [verified, setVerified] = useState(true);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const [description, setDescription] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
 
   const [jsonText, setJsonText] = useState(SAMPLE_JSON);
   const [clearSamples, setClearSamples] = useState(true);
+
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    if (editingListing) {
+      setTab('single');
+      setTitle(editingListing.title);
+      setType(editingListing.type);
+      setLocalityId(editingListing.locality_id);
+      setAddress(editingListing.address);
+      setRent(String(editingListing.rent));
+      setDeposit(editingListing.deposit != null ? String(editingListing.deposit) : '');
+      setBhk(editingListing.bhk != null ? String(editingListing.bhk) : '2');
+      setFurnishing(editingListing.furnishing);
+      setAvailableFor(editingListing.available_for);
+      setAreaSqft(editingListing.area_sqft != null ? String(editingListing.area_sqft) : '');
+      setLat(String(editingListing.lat));
+      setLng(String(editingListing.lng));
+      setAmenities(editingListing.amenities);
+      setSource(editingListing.source === 'sample' ? 'owner' : editingListing.source);
+      setVerified(editingListing.verified);
+      setContactName(editingListing.contact?.name ?? '');
+      setContactPhone(editingListing.contact?.phone ?? '');
+      setDescription(editingListing.description ?? '');
+      setPhotoUrl(editingListing.photos[0] ?? '');
+    } else if (!pickedCoords) {
+      setTitle('');
+      setType('flat');
+      setLocalityId('dharampeth');
+      setAddress('');
+      setRent('');
+      setDeposit('');
+      setBhk('2');
+      setFurnishing('semi-furnished');
+      setAvailableFor(['family']);
+      setAreaSqft('');
+      setLat('21.1397');
+      setLng('79.0619');
+      setAmenities(['parking', 'water_24x7']);
+      setSource('owner');
+      setVerified(true);
+      setContactName('');
+      setContactPhone('');
+      setDescription('');
+      setPhotoUrl('');
+    }
+  }, [open, editingListing, pickedCoords]);
 
   useEffect(() => {
     if (pickedCoords) {
@@ -135,33 +189,37 @@ export function AddImportModal({
       return;
     }
     const loc = findLocality(localityId);
+    const payload: CreateListingInput = {
+      title: title.trim(),
+      type,
+      mode: 'rent',
+      rent: numRent,
+      deposit: deposit ? Number(deposit) : null,
+      locality_id: localityId,
+      locality_name: loc?.name ?? localityId,
+      address: address.trim() || `${loc?.name ?? localityId}, Nagpur`,
+      lat: Number(lat),
+      lng: Number(lng),
+      bhk: type === 'flat' || type === 'independent_house' ? Number(bhk) : null,
+      furnishing,
+      available_for: availableFor,
+      area_sqft: areaSqft ? Number(areaSqft) : null,
+      amenities,
+      contact: contactName.trim() || contactPhone.trim() ? { name: contactName.trim(), phone: contactPhone.trim() } : null,
+      photos: photoUrl.trim() ? [photoUrl.trim()] : [],
+      source,
+      verified,
+      is_sample: false,
+      description: description.trim() || undefined,
+    };
+
     setSubmitting(true);
     try {
-      await onCreate({
-        title: title.trim(),
-        type,
-        mode: 'rent',
-        rent: numRent,
-        deposit: deposit ? Number(deposit) : null,
-        locality_id: localityId,
-        locality_name: loc?.name ?? localityId,
-        address: address.trim() || `${loc?.name ?? localityId}, Nagpur`,
-        lat: Number(lat),
-        lng: Number(lng),
-        bhk: type === 'flat' || type === 'independent_house' ? Number(bhk) : null,
-        furnishing,
-        available_for: availableFor,
-        area_sqft: areaSqft ? Number(areaSqft) : null,
-        amenities,
-        contact: contactName.trim() || contactPhone.trim() ? { name: contactName.trim(), phone: contactPhone.trim() } : null,
-        photos: [],
-        source,
-        verified,
-        is_sample: false,
-      });
-      setTitle('');
-      setRent('');
-      setAddress('');
+      if (editingListing) {
+        await onUpdate(editingListing.id, payload);
+      } else {
+        await onCreate(payload);
+      }
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save listing');
@@ -209,38 +267,40 @@ export function AddImportModal({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-sheet modal-lg" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Add or Import Nagpur Listings">
+      <div className="modal-sheet modal-lg" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={editingListing ? 'Edit Nagpur Listing' : 'Add or Import Nagpur Listings'}>
         <div className="modal-head">
-          <h2>Add Nagpur Flats & Rent Rooms</h2>
+          <h2>{editingListing ? 'Edit Nagpur Listing' : 'Add Nagpur Flats & Rent Rooms'}</h2>
           <button type="button" className="icon-pill" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>
 
-        <div className="modal-tabs">
-          <button
-            type="button"
-            className={tab === 'single' ? 'active' : ''}
-            onClick={() => {
-              setTab('single');
-              setError(null);
-            }}
-          >
-            <Plus size={15} />
-            Add Single Listing
-          </button>
-          <button
-            type="button"
-            className={tab === 'import' ? 'active' : ''}
-            onClick={() => {
-              setTab('import');
-              setError(null);
-            }}
-          >
-            <FileJson size={15} />
-            Bulk Import JSON
-          </button>
-        </div>
+        {!editingListing && (
+          <div className="modal-tabs">
+            <button
+              type="button"
+              className={tab === 'single' ? 'active' : ''}
+              onClick={() => {
+                setTab('single');
+                setError(null);
+              }}
+            >
+              <Plus size={15} />
+              Add Single Listing
+            </button>
+            <button
+              type="button"
+              className={tab === 'import' ? 'active' : ''}
+              onClick={() => {
+                setTab('import');
+                setError(null);
+              }}
+            >
+              <FileJson size={15} />
+              Bulk Import JSON
+            </button>
+          </div>
+        )}
 
         {error && <div className="form-error">{error}</div>}
 
@@ -379,15 +439,27 @@ export function AddImportModal({
               </div>
             </div>
 
-            <div className="filter-sec">
-              <label className="sec-label" htmlFor="add-address">Address</label>
-              <input
-                id="add-address"
-                className="field-input"
-                placeholder="Street, landmark, metro station"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
+            <div className="two-col">
+              <div>
+                <label className="sec-label" htmlFor="add-address">Address</label>
+                <input
+                  id="add-address"
+                  className="field-input"
+                  placeholder="Street, landmark, metro station"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="sec-label" htmlFor="add-photo">Photo URL (optional)</label>
+                <input
+                  id="add-photo"
+                  className="field-input"
+                  placeholder="https://..."
+                  value={photoUrl}
+                  onChange={(e) => setPhotoUrl(e.target.value)}
+                />
+              </div>
             </div>
 
             <div className="filter-sec">
@@ -406,6 +478,18 @@ export function AddImportModal({
               </div>
             </div>
 
+            <div className="filter-sec">
+              <label className="sec-label" htmlFor="add-desc">Notes / Description</label>
+              <textarea
+                id="add-desc"
+                rows={2}
+                className="field-input"
+                placeholder="Floor, nearby metro/college, maintenance, etc."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
             <div className="two-col">
               <input className="field-input" placeholder="Contact name (optional)" value={contactName} onChange={(e) => setContactName(e.target.value)} />
               <input className="field-input" placeholder="Phone (optional)" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
@@ -421,7 +505,7 @@ export function AddImportModal({
                 Cancel
               </button>
               <button type="submit" className="btn-primary" disabled={submitting}>
-                {submitting ? 'Saving...' : 'Save to Nagpur Map'}
+                {submitting ? 'Saving...' : editingListing ? 'Update Listing' : 'Save to Nagpur Map'}
               </button>
             </div>
           </form>

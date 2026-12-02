@@ -24,7 +24,7 @@ const base: Omit<Listing, 'id' | 'type' | 'bhk' | 'title'> = {
 };
 
 describe('buildListings3DGeoJSON', () => {
-  it('generates distinct multi-part 3D silhouettes for flats, houses, and rooms/PGs', () => {
+  it('generates detailed 3D building slabs for flats and pitched-roof house models for independent houses', () => {
     const fc = buildListings3DGeoJSON([
       { ...base, id: 'f1', type: 'flat', bhk: 2, title: '2 BHK Flat' },
       { ...base, id: 'h1', type: 'independent_house', bhk: 3, title: '3 BHK House' },
@@ -35,12 +35,14 @@ describe('buildListings3DGeoJSON', () => {
     const houseParts = fc.features.filter((f) => f.properties.id === 'h1');
     const pgParts = fc.features.filter((f) => f.properties.id === 'p1');
 
-    expect(flatParts.map((p) => p.properties.role)).toEqual(['site', 'podium', 'tower', 'tower', 'crown']);
-    expect(houseParts.map((p) => p.properties.role)).toEqual(['site', 'podium', 'tower', 'crown']);
-    expect(pgParts.map((p) => p.properties.role)).toEqual(['site', 'podium', 'tower', 'tower', 'crown']);
+    expect(flatParts.some((p) => p.properties.partKind === 'slab')).toBe(true);
+    expect(flatParts.some((p) => p.properties.partKind === 'crown')).toBe(true);
 
-    const flatCrown = flatParts.find((p) => p.properties.role === 'crown')!;
-    const houseCrown = houseParts.find((p) => p.properties.role === 'crown')!;
-    expect(flatCrown.properties.h).toBeGreaterThan(houseCrown.properties.h);
+    expect(houseParts.some((p) => p.properties.partKind === 'lawn')).toBe(true);
+    expect(houseParts.some((p) => p.properties.partKind === 'wall')).toBe(true);
+    expect(houseParts.filter((p) => p.properties.partKind === 'roof').length).toBeGreaterThanOrEqual(7);
+
+    expect(pgParts.some((p) => p.properties.partKind === 'slab')).toBe(true);
+    expect(pgParts.some((p) => p.properties.partKind === 'crown')).toBe(true);
   });
 });

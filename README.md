@@ -1,17 +1,23 @@
 # FindMyFlat 
 
-Interactive map-first housing & rent-room discovery platform exclusively for **Nagpur**, built end-to-end in **TypeScript** with **Express** + **React**.
+Interactive map-first housing & rent-room discovery platform built exclusively for **Nagpur, Maharashtra** in **TypeScript** with **Express** + **React**.
 
-## Stack
+## Architecture
 
-- **`shared/` (`@findmyflat/shared`)**: TypeScript domain types, 30 Nagpur localities & bounding coordinates, filtering, sorting, and INR formatting/parsing utilities.
-- **`server/` (`@findmyflat/server`)**: Express 5 TypeScript REST API (`GET/POST/PUT/DELETE /api/listings`, bulk JSON import `POST /api/listings/import`, placeholder cleanup) backed by `server/data/nagpur-listings.json`.
+- **`shared/` (`@findmyflat/shared`)**: TypeScript schemas (`Listing`, `NagpurLocality`, `FilterCriteria`), **80 Nagpur localities** with coordinates and indicative monthly rent benchmarks, filtering, sorting, and INR formatting/parsing utilities.
+- **`server/` (`@findmyflat/server`)**: Express 5 REST API backed by `server/data/nagpur-listings.json` and canonical dataset `server/data/nagpur-dataset.json`:
+  - `GET /api/health`
+  - `GET /api/city` & `GET /api/dataset`
+  - `GET /api/listings` (with query filters)
+  - `POST /api/listings` (auto-resolves Nagpur `locality_id` → `lat`/`lng` when omitted)
+  - `POST /api/listings/import` (bulk JSON import with optional sample cleanup)
+  - `PUT /api/listings/:id` & `DELETE /api/listings/:id`
+  - `DELETE /api/listings/samples`
 - **`client/` (`@findmyflat/client`)**: React 19 + TypeScript + Vite + MapLibre GL JS with a Google Maps / Apple Maps-inspired UI:
-  - Full-bleed interactive Nagpur map (`Map` light mode, `Dark` mode, and `Satellite` mode + 2D/3D buildings)
-  - Floating frosted search capsule with Nagpur locality + metro proximity autocomplete
-  - Floating category & budget filter chips (`All`, `Flats`, `Rent Rooms`, `Buy`, `Rent`, `BHK`, `Budget`, `More Filters`)
-  - Smooth collapsible place drawer & mobile bottom sheet
-  - **Add Listing** (with click-on-map pin picker) & **Bulk JSON Import** modal
+  - Full-bleed interactive Nagpur map (`Map` light, `Dark`, `Satellite`, and `2D/3D` toggle)
+  - Distinct multi-part 3D property models (`flat`, `independent_house`, `room` / `pg` / `studio_1rk`) with hover/selection highlighting
+  - Floating frosted search capsule (`/`) with 80 Nagpur localities autocomplete and quick filter chips (`All`, `Flats`, `Rooms & PGs`, `1 RK`, `Houses`, `BHK`, `Budget`, `Filters`)
+  - Collapsible drawer (bottom sheet on mobile) with **Listings** & **Nagpur Areas (80)** tabs, URL filter sync, shortlist saving, **Edit** / 2-step **Delete**, **Export JSON**, and **Add / Bulk Import JSON** modal (with click-on-map pin picker)
 
 ## Quick Start
 
@@ -20,46 +26,15 @@ npm install
 npm run dev
 ```
 
-- Frontend (React + Vite): `http://localhost:5173`
-- Backend (Express API): `http://localhost:4000`
+- React client (Vite): `http://localhost:5173`
+- Express API: `http://localhost:4000`
 
 ## Scripts
 
 ```bash
 npm run dev        # Run Express server and React client concurrently
 npm run build      # Build shared, server, and client
+npm run start      # Run production Express server (serves API + client/dist)
 npm run typecheck  # Typecheck all workspaces
 npm test           # Run Vitest unit & API tests
 ```
-
-## Importing Nagpur Flats & Rent Rooms
-
-Use the **"+ Add / Import"** button in the top bar or `POST /api/listings/import`:
-
-```json
-[
-  {
-    "title": "2 BHK Flat near Metro",
-    "category": "flat",
-    "mode": "rent",
-    "price": 18500,
-    "locality": "Pratap Nagar",
-    "bhk": 2,
-    "areaSqft": 1020,
-    "furnishing": "semi-furnished",
-    "amenities": ["Lift", "Parking", "Security"]
-  },
-  {
-    "title": "Single AC Room for Students",
-    "category": "rent_room",
-    "mode": "rent",
-    "price": 7000,
-    "locality": "Dharampeth",
-    "roomType": "private_room",
-    "preferredTenant": "students",
-    "amenities": ["Wi-Fi", "AC"]
-  }
-]
-```
-
-If `lat` and `lng` are omitted, coordinates are automatically resolved from the Nagpur `locality`.

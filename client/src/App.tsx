@@ -8,6 +8,7 @@ import {
   type FilterCriteria,
   type Listing,
   type NagpurLocality,
+  type PropertyType,
 } from '@findmyflat/shared';
 import { api } from './api';
 import type { MapMode } from './mapStyle';
@@ -18,6 +19,7 @@ import { MoreFiltersModal } from './components/MoreFiltersModal';
 import { AddImportModal } from './components/AddImportModal';
 
 const SAVED_STORAGE_KEY = 'findmyflat-nagpur-saved';
+const MAP_MODE_STORAGE_KEY = 'findmyflat-nagpur-mapmode';
 
 function readSavedIds(): Set<string> {
   try {
@@ -30,15 +32,40 @@ function readSavedIds(): Set<string> {
   }
 }
 
+function readMapMode(): MapMode {
+  try {
+    const raw = localStorage.getItem(MAP_MODE_STORAGE_KEY);
+    if (raw === 'light' || raw === 'dark' || raw === 'satellite') return raw;
+  } catch {
+    // ignore
+  }
+  return 'light';
+}
+
+function readFiltersFromUrl(): FilterCriteria {
+  const sp = new URLSearchParams(window.location.search);
+  const typesRaw = sp.get('types');
+  const bhkRaw = sp.get('bhk');
+  return {
+    ...DEFAULT_FILTERS,
+    q: sp.get('q') ?? '',
+    localityId: sp.get('locality') ?? '',
+    types: typesRaw ? (typesRaw.split(',').filter(Boolean) as PropertyType[]) : [],
+    bhk: bhkRaw ? bhkRaw.split(',').map(Number).filter(Number.isFinite) : [],
+    minPrice: sp.get('min') ? Number(sp.get('min')) : null,
+    maxPrice: sp.get('max') ? Number(sp.get('max')) : null,
+  };
+}
+
 export function App() {
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const [filters, setFilters] = useState<FilterCriteria>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<FilterCriteria>(() => readFiltersFromUrl());
   const [savedIds, setSavedIds] = useState<Set<string>>(() => readSavedIds());
-  const [mapMode, setMapMode] = useState<MapMode>('light');
+  const [mapMode, setMapMode] = useState<MapMode>(() => readMapMode());
 
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(() => {
@@ -50,6 +77,7 @@ export function App() {
 
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const [pickLocationMode, setPickLocationMode] = useState(false);
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -78,6 +106,11 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = mapMode === 'dark' || mapMode === 'satellite' ? 'dark' : 'light';
+    try {
+      localStorage.setItem(MAP_MODE_STORAGE_KEY, mapMode);
+    } catch {
+      // ignore
+    }
   }, [mapMode]);
 
   useEffect(() => {
@@ -105,12 +138,19 @@ export function App() {
     [filters.localityId],
   );
 
+  // Sync URL with selected place and key filters
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (selectedId) url.searchParams.set('place', selectedId);
-    else url.searchParams.delete('place');
+    const setOrDel = (k: string, v: string | null) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+    setOrDel('place', selectedId);
+    setOrDel('q', filters.q.trim() || null);
+    setOrDel('locality', filters.localityId || null);
+    setOrDel('types', filters.types.length ? filters.types.join(',') : null);
+    setOrDel('bhk', filters.bhk.length ? filters.bhk.join(',') : null);
+    setOrDel('min', filters.minPrice != null ? String(filters.minPrice) : null);
+    setOrDel('max', filters.maxPrice != null ? String(filters.maxPrice) : null);
     window.history.replaceState(null, '', url.toString());
-  }, [selectedId]);
+  }, [selectedId, filters]);
 
   const handleSelectListing = useCallback(
     (id: string | null) => {
@@ -150,6 +190,14 @@ export function App() {
     showToast(`Added "${created.title}" in ${created.locality_name}`);
   };
 
+  const handleUpdateListing = async (id: string, patch: Partial<CreateListingInput>) => {
+    const updated = await api.updateListing(id, patch);
+    setAllListings((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    setSelectedId(updated.id);
+    setFlyTarget({ lat: updated.lat, lng: updated.lng, zoom: 16.4, ts: Date.now() });
+    showToast(`Updated "${updated.title}"`);
+  };
+
   const handleImportListings = async (items: Record<string, unknown>[], clearSamples: boolean) => {
     const res = await api.importListings(items, { clearSamples });
     setAllListings(res.listings);
@@ -181,6 +229,18 @@ export function App() {
     } catch {
       showToast(`Share URL: ${url.toString()}`);
     }
+  };
+
+  const handleExportListings = () => {
+    const payload = JSON.stringify({ city: 'Nagpur', count: filteredListings.length, listings: filteredListings }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nagpur-listings.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filteredListings.length} listing(s)`);
   };
 
   const handleResetFilters = () => {
@@ -219,6 +279,8 @@ export function App() {
         onSelectListing={(id) => handleSelectListing(id)}
         onOpenMoreFilters={() => setMoreFiltersOpen(true)}
         onOpenAddModal={() => {
+          setEditingListing(null);
+          setPickedCoords(null);
           setPickLocationMode(false);
           setAddModalOpen(true);
         }}
@@ -238,10 +300,21 @@ export function App() {
         onSelectLocality={handleSelectLocality}
         onHoverListing={setHoveredId}
         onToggleSave={handleToggleSave}
+        onEditListing={(listing) => {
+          setEditingListing(listing);
+          setPickedCoords(null);
+          setPickLocationMode(false);
+          setAddModalOpen(true);
+        }}
         onDeleteListing={handleDeleteListing}
         onShareListing={handleShareListing}
+        onExportListings={handleExportListings}
         onClearSamples={handleClearSamples}
-        onOpenAddModal={() => setAddModalOpen(true)}
+        onOpenAddModal={() => {
+          setEditingListing(null);
+          setPickedCoords(null);
+          setAddModalOpen(true);
+        }}
       />
 
       <MoreFiltersModal
@@ -255,13 +328,18 @@ export function App() {
 
       <AddImportModal
         open={addModalOpen}
+        editingListing={editingListing}
         pickedCoords={pickedCoords}
         onStartPickOnMap={() => {
           setAddModalOpen(false);
           setPickLocationMode(true);
         }}
-        onClose={() => setAddModalOpen(false)}
+        onClose={() => {
+          setAddModalOpen(false);
+          setEditingListing(null);
+        }}
         onCreate={handleCreateListing}
+        onUpdate={handleUpdateListing}
         onImport={handleImportListings}
       />
 

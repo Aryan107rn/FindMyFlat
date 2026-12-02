@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AVAILABLE_FOR_LABELS,
   countActiveFilters,
   formatINR,
+  FURNISHING_LABELS,
   NAGPUR_LOCALITIES,
   parseINR,
   TIER_LABELS,
+  type AvailableForOption,
   type FilterCriteria,
+  type FurnishingType,
   type Listing,
   type NagpurLocality,
   type PropertyType,
@@ -36,6 +40,8 @@ interface SearchTopBarProps {
   onOpenAddModal: () => void;
 }
 
+type PopoverKind = 'bhk' | 'budget' | 'furnishing' | 'for' | null;
+
 export function SearchTopBar({
   filters,
   onChange,
@@ -49,7 +55,7 @@ export function SearchTopBar({
 }: SearchTopBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [focused, setFocused] = useState(false);
-  const [openMenu, setOpenMenu] = useState<'bhk' | 'budget' | null>(null);
+  const [openMenu, setOpenMenu] = useState<PopoverKind>(null);
   const [minText, setMinText] = useState('');
   const [maxText, setMaxText] = useState('');
 
@@ -108,9 +114,9 @@ export function SearchTopBar({
 
   const isAllChip = filters.types.length === 0 && filters.mode === 'all';
   const isFlatsChip = hasExactTypes(['flat']);
+  const isHouseChip = hasExactTypes(['independent_house']);
   const isRoomsPgChip = hasExactTypes(['room', 'pg']);
   const isStudioChip = hasExactTypes(['studio_1rk']);
-  const isHouseChip = hasExactTypes(['independent_house']);
 
   const applyTypedBudget = () => {
     const mode = filters.mode === 'buy' ? 'buy' : 'rent';
@@ -122,6 +128,8 @@ export function SearchTopBar({
       maxPrice: hi === undefined ? filters.maxPrice : hi,
     });
   };
+
+  const sliderMaxVal = filters.maxPrice ?? 50000;
 
   return (
     <header className="topbar-wrap">
@@ -147,7 +155,7 @@ export function SearchTopBar({
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search 80 Nagpur areas, flats, PGs..."
+            placeholder="Search 80 Nagpur areas, flats, houses..."
             value={filters.q}
             onFocus={() => {
               setFocused(true);
@@ -219,6 +227,8 @@ export function SearchTopBar({
                     >
                       {item.type === 'room' || item.type === 'pg' ? (
                         <BedDouble size={15} className="drop-ico" />
+                      ) : item.type === 'independent_house' ? (
+                        <Home size={15} className="drop-ico" />
                       ) : (
                         <Building2 size={15} className="drop-ico" />
                       )}
@@ -255,6 +265,14 @@ export function SearchTopBar({
         </button>
         <button
           type="button"
+          className={`map-chip ${isHouseChip ? 'active' : ''}`}
+          onClick={() => onChange({ ...filters, types: isHouseChip ? [] : ['independent_house'] })}
+        >
+          <Home size={14} />
+          Houses
+        </button>
+        <button
+          type="button"
           className={`map-chip ${isRoomsPgChip ? 'active' : ''}`}
           onClick={() => onChange({ ...filters, types: isRoomsPgChip ? [] : ['room', 'pg'] })}
         >
@@ -267,14 +285,6 @@ export function SearchTopBar({
           onClick={() => onChange({ ...filters, types: isStudioChip ? [] : ['studio_1rk'] })}
         >
           1 RK
-        </button>
-        <button
-          type="button"
-          className={`map-chip ${isHouseChip ? 'active' : ''}`}
-          onClick={() => onChange({ ...filters, types: isHouseChip ? [] : ['independent_house'] })}
-        >
-          <Home size={14} />
-          Houses
         </button>
 
         <span className="chip-divider" />
@@ -294,6 +304,24 @@ export function SearchTopBar({
           onClick={() => setOpenMenu((m) => (m === 'budget' ? null : 'budget'))}
         >
           {budgetLabel}
+          <ChevronDown size={13} />
+        </button>
+
+        <button
+          type="button"
+          className={`map-chip ${filters.furnishing !== 'all' ? 'active' : ''}`}
+          onClick={() => setOpenMenu((m) => (m === 'furnishing' ? null : 'furnishing'))}
+        >
+          {filters.furnishing !== 'all' ? FURNISHING_LABELS[filters.furnishing] : 'Furnishing'}
+          <ChevronDown size={13} />
+        </button>
+
+        <button
+          type="button"
+          className={`map-chip ${filters.availableFor !== 'all' ? 'active' : ''}`}
+          onClick={() => setOpenMenu((m) => (m === 'for' ? null : 'for'))}
+        >
+          {filters.availableFor !== 'all' ? AVAILABLE_FOR_LABELS[filters.availableFor] : 'For'}
           <ChevronDown size={13} />
         </button>
 
@@ -346,7 +374,23 @@ export function SearchTopBar({
 
       {openMenu === 'budget' && (
         <div className="chip-popover budget-pop floating-pop">
-          <div className="pop-title">Monthly Rent Budget (INR)</div>
+          <div className="pop-head-row">
+            <span className="pop-title">Max Monthly Rent</span>
+            <strong className="pop-val">{filters.maxPrice ? formatINR(filters.maxPrice, 'rent') : 'Any'}</strong>
+          </div>
+          <input
+            type="range"
+            className="range-slider"
+            min={4000}
+            max={50000}
+            step={1000}
+            value={Math.min(50000, Math.max(4000, sliderMaxVal))}
+            aria-label="Max monthly rent slider"
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              onChange({ ...filters, maxPrice: v >= 50000 ? null : v });
+            }}
+          />
           <div className="budget-inputs">
             <input
               type="text"
@@ -369,10 +413,10 @@ export function SearchTopBar({
           </div>
           <div className="pop-presets">
             {[
-              { label: 'Under ₹6k', min: null, max: 6000 },
-              { label: '₹6k – ₹12k', min: 6000, max: 12000 },
-              { label: '₹12k – ₹22k', min: 12000, max: 22000 },
-              { label: '₹22k+', min: 22000, max: null },
+              { label: 'Under ₹15k', min: null, max: 15000 },
+              { label: '₹15k – ₹22k', min: 15000, max: 22000 },
+              { label: '₹22k – ₹35k', min: 22000, max: 35000 },
+              { label: '₹35k+', min: 35000, max: null },
             ].map((p) => (
               <button
                 key={p.label}
@@ -399,6 +443,68 @@ export function SearchTopBar({
               Clear budget
             </button>
           )}
+        </div>
+      )}
+
+      {openMenu === 'furnishing' && (
+        <div className="chip-popover floating-pop">
+          <div className="pop-title">Furnishing Status</div>
+          <div className="pop-grid">
+            <button
+              type="button"
+              className={`pop-pill ${filters.furnishing === 'all' ? 'active' : ''}`}
+              onClick={() => {
+                onChange({ ...filters, furnishing: 'all' });
+                setOpenMenu(null);
+              }}
+            >
+              Any
+            </button>
+            {(Object.keys(FURNISHING_LABELS) as FurnishingType[]).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={`pop-pill ${filters.furnishing === f ? 'active' : ''}`}
+                onClick={() => {
+                  onChange({ ...filters, furnishing: f });
+                  setOpenMenu(null);
+                }}
+              >
+                {FURNISHING_LABELS[f]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {openMenu === 'for' && (
+        <div className="chip-popover floating-pop">
+          <div className="pop-title">Preferred Tenant</div>
+          <div className="pop-grid">
+            <button
+              type="button"
+              className={`pop-pill ${filters.availableFor === 'all' ? 'active' : ''}`}
+              onClick={() => {
+                onChange({ ...filters, availableFor: 'all' });
+                setOpenMenu(null);
+              }}
+            >
+              Anyone
+            </button>
+            {(Object.keys(AVAILABLE_FOR_LABELS) as AvailableForOption[]).map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                className={`pop-pill ${filters.availableFor === opt ? 'active' : ''}`}
+                onClick={() => {
+                  onChange({ ...filters, availableFor: opt });
+                  setOpenMenu(null);
+                }}
+              >
+                {AVAILABLE_FOR_LABELS[opt]}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </header>

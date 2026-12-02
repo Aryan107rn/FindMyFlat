@@ -21,14 +21,15 @@ afterEach(async () => {
 });
 
 describe('FindMyFlat Nagpur Express API', () => {
-  it('returns 80 Nagpur localities and the 5 illustrative sample listings initially', async () => {
+  it('returns 80 Nagpur localities and the 4 sample listings (3 flats + 1 house) initially', async () => {
     const app = await makeTempApp();
     const res = await request(app).get('/api/listings');
     expect(res.status).toBe(200);
     expect(res.body.city.id).toBe('nagpur');
     expect(res.body.city.localities).toHaveLength(80);
-    expect(res.body.listings).toHaveLength(5);
-    expect(res.body.sampleCount).toBe(5);
+    expect(res.body.listings).toHaveLength(4);
+    expect(res.body.listings.some((l: { type: string }) => l.type === 'independent_house')).toBe(true);
+    expect(res.body.sampleCount).toBe(4);
   });
 
   it('creates a Nagpur listing using locality_id and auto-resolves lat/lng when null', async () => {
@@ -112,7 +113,7 @@ describe('FindMyFlat Nagpur Express API', () => {
 
     const clearRes = await request(app).delete('/api/listings/samples');
     expect(clearRes.status).toBe(200);
-    expect(clearRes.body.removed).toBe(4);
+    expect(clearRes.body.removed).toBe(3);
 
     const afterRes = await request(app).get('/api/listings');
     expect(afterRes.body.total).toBe(0);
