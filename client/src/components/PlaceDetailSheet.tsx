@@ -150,7 +150,7 @@ export function PlaceDetailSheet({
             <div className="detail-price">{formatINR(listing.rent, listing.mode)}</div>
             <div className="detail-price-sub">
               {listing.deposit ? `Deposit ${formatINR(listing.deposit)}` : 'Nagpur'} ·{' '}
-              <span className="cap">{listing.source}</span>
+              <span className="cap">Listed by {listing.source}</span>
             </div>
           </div>
           <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="directions-btn">
@@ -172,7 +172,37 @@ export function PlaceDetailSheet({
               <Square size={15} />
               <div>
                 <small>Area</small>
-                <strong>{listing.area_sqft.toLocaleString('en-IN')} sq ft</strong>
+                <strong>
+                  {listing.area_sqft.toLocaleString('en-IN')} sq ft
+                  {listing.area_type ? ` · ${listing.area_type.replaceAll('_', ' ')}` : ''}
+                </strong>
+              </div>
+            </div>
+          )}
+          {listing.bathrooms != null && (
+            <div className="spec-item">
+              <Home size={15} />
+              <div>
+                <small>Bathrooms</small>
+                <strong>{listing.bathrooms}</strong>
+              </div>
+            </div>
+          )}
+          {listing.floor && (
+            <div className="spec-item">
+              <Building2 size={15} />
+              <div>
+                <small>Floor</small>
+                <strong>{listing.floor}</strong>
+              </div>
+            </div>
+          )}
+          {listing.facing && (
+            <div className="spec-item">
+              <Navigation size={15} />
+              <div>
+                <small>Facing</small>
+                <strong>{listing.facing}</strong>
               </div>
             </div>
           )}
@@ -203,6 +233,37 @@ export function PlaceDetailSheet({
                 </span>
               ))}
             </div>
+          </section>
+        )}
+
+        {listing.pg_details && (
+          <section className="detail-sec">
+            <h3>PG Details</h3>
+            <p>
+              {Object.entries(listing.pg_details)
+                .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${Array.isArray(value) ? value.join(', ') : String(value)}`)
+                .join(' · ')}
+            </p>
+          </section>
+        )}
+
+        {listing.parking && (
+          <section className="detail-sec">
+            <h3>Parking</h3>
+            <p>{listing.parking}</p>
+          </section>
+        )}
+
+        {listing.data_source && (
+          <section className="detail-sec source-attribution">
+            <h3>Listing source</h3>
+            <p>
+              {listing.source_url ? (
+                <a href={listing.source_url} target="_blank" rel="noopener noreferrer">
+                  {listing.data_source} listing <span aria-hidden="true">↗</span>
+                </a>
+              ) : listing.data_source}
+            </p>
           </section>
         )}
 

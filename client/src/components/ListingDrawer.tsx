@@ -359,6 +359,7 @@ export function ListingDrawer({
 
                         <h3 className="card-title">{item.title}</h3>
                         <div className="card-loc">{item.locality_name}, Nagpur</div>
+                        {item.data_source && <div className="card-source">Source: {item.data_source}</div>}
 
                         <div className="card-bottom">
                           <strong className="card-price">{formatINR(item.rent, item.mode)}</strong>

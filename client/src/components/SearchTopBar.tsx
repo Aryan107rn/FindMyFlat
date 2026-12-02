@@ -155,7 +155,7 @@ export function SearchTopBar({
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search 80 Nagpur areas, flats, houses..."
+            placeholder="Search Nagpur areas, flats, houses..."
             value={filters.q}
             onFocus={() => {
               setFocused(true);

@@ -9,7 +9,7 @@ export const NAGPUR_META: NagpurMeta = {
   generated: '2026-12-02',
   locality_count: 64,
   disclaimer:
-    'Locality names/zones are real. Rent ranges are indicative estimates (anchored on public portal data: Dharampeth 2BHK ~22k, Manish Nagar 2BHK ~15-17k, Somalwada 2BHK ~15k) - not live listings. Entries with is_sample=true are illustrative only. Replace with verified owner/broker listings before launch.',
+    'Locality rent ranges are indicative estimates, not live quotes. Property listings are a partial third-party Square Yards dataset and have not been independently verified; confirm availability, pricing, and details with the original listing source.',
   tiers: {
     premium: 'Central/West prime',
     upper_mid: 'Established, well-connected',
@@ -69,6 +69,22 @@ type RawLocality = [
 ];
 
 const RAW_LOCALITIES: RawLocality[] = [
+  ['chhatrapati-square', 'Chhatrapati Square', 'South-West', 'mid', ['families', 'working_professionals'], 'Wardha Road residential area', 21.110759, 79.070023],
+  ['chinchbhavan', 'Chinchbhavan', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential area near the airport', 21.0742, 79.0648],
+  ['clark-town', 'Clark Town', 'North', 'upper_mid', ['families', 'working_professionals'], 'North Nagpur residential area', 21.16818, 79.089397],
+  ['dhantoli', 'Dhantoli', 'South-Central', 'upper_mid', ['families', 'working_professionals'], 'Central residential and medical district', 21.129134, 79.079787],
+  ['ganeshpeth-colony', 'Ganeshpeth Colony', 'Old City', 'mid', ['families', 'working_professionals'], 'Residential area near the bus stand', 21.140284, 79.095943],
+  ['gorewada', 'Gorewada', 'North-West', 'mid', ['families', 'working_professionals'], 'Residential area near Gorewada Lake', 21.192872, 79.05924],
+  ['jaiprakash-nagar', 'Jaiprakash Nagar', 'South-West', 'mid', ['families', 'working_professionals'], 'Wardha Road residential area', 21.101638, 79.065212],
+  ['manewada', 'Manewada', 'South', 'mid', ['families', 'working_professionals'], 'Residential locality in south Nagpur', 21.094368, 79.10846],
+  ['nagpur-station', 'Nagpur Station', 'Central', 'upper_mid', ['families', 'working_professionals'], 'Railway station area', 21.15127, 79.09044],
+  ['new-manish-nagar', 'New Manish Nagar', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential area near Manish Nagar', 21.085387, 79.067553],
+  ['shilpa-society', 'Shilpa Society', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential society in south Nagpur', 21.095939, 79.077663],
+  ['shree-nagar', 'Shree Nagar', 'South-Central', 'mid', ['families', 'working_professionals'], 'Residential locality in Nagpur', 21.107975, 79.079542],
+  ['sonegaon', 'Sonegaon', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential area near Sonegaon Lake', 21.098, 79.049],
+  ['uday-nagar', 'Uday Nagar', 'South-East', 'mid', ['families', 'working_professionals'], 'Residential locality in Nagpur', 21.10678, 79.11615],
+  ['ujwal-nagar', 'Ujwal Nagar', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential locality near Wardha Road', 21.095888, 79.067839],
+  ['vyankatesh-nagar', 'Vyankatesh Nagar', 'South-West', 'mid', ['families', 'working_professionals'], 'Residential locality in Nagpur', 21.112238, 79.062667],
   ['civil-lines', 'Civil Lines', 'Central', 'premium', ['families', 'working_professionals'], 'Govt offices, high-end bungalows', 21.1536, 79.0686],
   ['sadar', 'Sadar', 'Central', 'premium', ['families', 'working_professionals', 'students'], 'Central market, hospitals', 21.1614, 79.0757],
   ['sitabuldi', 'Sitabuldi', 'Central', 'upper_mid', ['working_professionals', 'students'], 'Railway station, main market', 21.1436, 79.0805],

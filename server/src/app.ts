@@ -34,6 +34,11 @@ export function createApp(store = new ListingStore()) {
     const listings = await store.getAll();
     res.json({
       meta: NAGPUR_CITY.meta,
+      rental_source: {
+        name: 'Square Yards',
+        url: 'https://www.squareyards.com/rent/property-for-rent-in-shivaji-nagar-nagpur',
+        listings: listings.length,
+      },
       property_types: ['flat', 'room', 'pg', 'independent_house', 'studio_1rk'],
       furnishing_options: ['unfurnished', 'semi-furnished', 'furnished', 'basic'],
       available_for_options: ['family', 'bachelors', 'students', 'working_women', 'working_men', 'company_lease'],

@@ -16,341 +16,10 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_DATA_FILE = path.resolve(__dirname, '../data/nagpur-listings.json');
+const CANONICAL_DATA_FILE = path.resolve(__dirname, '../data/nagpur-rentals-complete.json');
 
 const VALID_TYPES = new Set<PropertyType>(['flat', 'room', 'pg', 'independent_house', 'studio_1rk']);
 const VALID_FURNISHING = new Set<FurnishingType>(['unfurnished', 'semi-furnished', 'furnished', 'basic']);
-
-const INITIAL_LISTINGS_RAW: Record<string, unknown>[] = [
-  // Flats (3D Apartment Buildings)
-  {
-    id: 'ngp-flat-001',
-    is_sample: false,
-    locality_id: 'manish-nagar',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK semi-furnished flat',
-    rent: 17000,
-    deposit: 50000,
-    area_sqft: 1400,
-    furnishing: 'semi-furnished',
-    available_for: ['family'],
-    amenities: ['lift', 'parking'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-002',
-    is_sample: false,
-    locality_id: 'dharampeth',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK apartment',
-    rent: 22000,
-    deposit: 66000,
-    area_sqft: 1000,
-    furnishing: 'unfurnished',
-    available_for: ['family', 'bachelors'],
-    amenities: ['parking'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-003',
-    is_sample: false,
-    locality_id: 'somalwada',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK unfurnished flat',
-    rent: 15000,
-    deposit: 45000,
-    area_sqft: 750,
-    furnishing: 'unfurnished',
-    available_for: ['family'],
-    amenities: ['lift', 'power_backup', 'security'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-004',
-    is_sample: false,
-    locality_id: 'ramdaspeth',
-    type: 'flat',
-    bhk: 3,
-    title: '3 BHK spacious residence',
-    rent: 32000,
-    deposit: 64000,
-    area_sqft: 1650,
-    furnishing: 'furnished',
-    available_for: ['family', 'company_lease'],
-    amenities: ['lift', 'parking', 'power_backup', 'security', 'balcony'],
-    contact: null,
-    source: 'broker',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-005',
-    is_sample: false,
-    locality_id: 'shankar-nagar',
-    type: 'flat',
-    bhk: 3,
-    title: '3 BHK corner apartment',
-    rent: 29000,
-    deposit: 58000,
-    area_sqft: 1550,
-    furnishing: 'semi-furnished',
-    available_for: ['family'],
-    amenities: ['lift', 'parking', 'cctv', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-006',
-    is_sample: false,
-    locality_id: 'pratap-nagar',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK flat near Metro',
-    rent: 18000,
-    deposit: 36000,
-    area_sqft: 1100,
-    furnishing: 'semi-furnished',
-    available_for: ['family', 'working_women'],
-    amenities: ['lift', 'parking', 'balcony'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-007',
-    is_sample: false,
-    locality_id: 'besa',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK gated society flat',
-    rent: 13000,
-    deposit: 26000,
-    area_sqft: 1050,
-    furnishing: 'semi-furnished',
-    available_for: ['family', 'bachelors'],
-    amenities: ['lift', 'parking', 'gym', 'security'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-008',
-    is_sample: false,
-    locality_id: 'mihan',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK modern IT corridor flat',
-    rent: 16500,
-    deposit: 33000,
-    area_sqft: 1180,
-    furnishing: 'furnished',
-    available_for: ['working_men', 'working_women', 'family'],
-    amenities: ['lift', 'parking', 'gym', 'power_backup', 'security'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-009',
-    is_sample: false,
-    locality_id: 'sadar',
-    type: 'flat',
-    bhk: 1,
-    title: '1 BHK central apartment',
-    rent: 13500,
-    deposit: 27000,
-    area_sqft: 680,
-    furnishing: 'furnished',
-    available_for: ['working_women', 'working_men', 'bachelors'],
-    amenities: ['wifi', 'parking', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-flat-010',
-    is_sample: false,
-    locality_id: 'wardhaman-nagar',
-    type: 'flat',
-    bhk: 2,
-    title: '2 BHK East Nagpur apartment',
-    rent: 14000,
-    deposit: 28000,
-    area_sqft: 980,
-    furnishing: 'semi-furnished',
-    available_for: ['family'],
-    amenities: ['lift', 'parking', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-
-  // Independent Houses (3D Pitched-Roof House Models)
-  {
-    id: 'ngp-house-001',
-    is_sample: false,
-    locality_id: 'civil-lines',
-    type: 'independent_house',
-    bhk: 3,
-    title: '3 BHK independent house with garden',
-    rent: 34000,
-    deposit: 68000,
-    area_sqft: 2100,
-    furnishing: 'semi-furnished',
-    available_for: ['family', 'company_lease'],
-    amenities: ['parking', 'water_24x7', 'balcony', 'security'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-house-002',
-    is_sample: false,
-    locality_id: 'laxmi-nagar',
-    type: 'independent_house',
-    bhk: 4,
-    title: '4 BHK duplex bungalow',
-    rent: 45000,
-    deposit: 90000,
-    area_sqft: 2600,
-    furnishing: 'furnished',
-    available_for: ['family', 'company_lease'],
-    amenities: ['parking', 'power_backup', 'balcony', 'cctv', 'water_24x7'],
-    contact: null,
-    source: 'broker',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-house-003',
-    is_sample: false,
-    locality_id: 'bajaj-nagar',
-    type: 'independent_house',
-    bhk: 3,
-    title: '3 BHK independent house near VNIT',
-    rent: 28000,
-    deposit: 56000,
-    area_sqft: 1850,
-    furnishing: 'semi-furnished',
-    available_for: ['family'],
-    amenities: ['parking', 'water_24x7', 'balcony'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-house-004',
-    is_sample: false,
-    locality_id: 'trimurti-nagar',
-    type: 'independent_house',
-    bhk: 3,
-    title: '3 BHK row house',
-    rent: 23000,
-    deposit: 46000,
-    area_sqft: 1650,
-    furnishing: 'unfurnished',
-    available_for: ['family'],
-    amenities: ['parking', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-house-005',
-    is_sample: false,
-    locality_id: 'khamla',
-    type: 'independent_house',
-    bhk: 2,
-    title: '2 BHK ground-floor house',
-    rent: 19000,
-    deposit: 38000,
-    area_sqft: 1300,
-    furnishing: 'semi-furnished',
-    available_for: ['family', 'bachelors'],
-    amenities: ['parking', 'water_24x7', 'security'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-
-  // Rooms, PGs & 1 RK Studios (3D Co-living Models)
-  {
-    id: 'ngp-room-001',
-    is_sample: false,
-    locality_id: 'hingna-road',
-    type: 'room',
-    bhk: null,
-    title: 'Single room near colleges',
-    rent: 4500,
-    deposit: 9000,
-    area_sqft: 220,
-    furnishing: 'basic',
-    available_for: ['students'],
-    amenities: ['wifi', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-pg-001',
-    is_sample: false,
-    locality_id: 'gokulpeth',
-    type: 'pg',
-    bhk: null,
-    title: 'PG bed, double sharing',
-    rent: 5500,
-    deposit: 5500,
-    area_sqft: 180,
-    furnishing: 'furnished',
-    available_for: ['students', 'bachelors'],
-    amenities: ['meals', 'wifi', 'laundry', 'water_24x7'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-  {
-    id: 'ngp-studio-001',
-    is_sample: false,
-    locality_id: 'sitabuldi',
-    type: 'studio_1rk',
-    bhk: 1,
-    title: '1 RK furnished studio near Metro',
-    rent: 7500,
-    deposit: 15000,
-    area_sqft: 340,
-    furnishing: 'furnished',
-    available_for: ['working_men', 'working_women', 'students'],
-    amenities: ['wifi', 'water_24x7', 'cctv'],
-    contact: null,
-    source: 'owner',
-    verified: false,
-    posted_on: '2026-12-02',
-  },
-];
 
 function deterministicJitter(seed: string): [number, number] {
   const hash = crypto.createHash('sha256').update(seed).digest();
@@ -370,8 +39,9 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
   const locality_id = matchedLoc?.id ?? (rawLocalityRef.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'sitabuldi');
   const locality_name = matchedLoc?.name ?? String(raw.locality_name ?? raw.locality ?? existing?.locality_name ?? rawLocalityRef);
 
-  const rawType = String(raw.type ?? existing?.type ?? 'flat') as PropertyType;
-  const type: PropertyType = VALID_TYPES.has(rawType) ? rawType : 'flat';
+  const rawType = String(raw.type ?? raw.property_type ?? existing?.type ?? 'flat');
+  const mappedType = rawType === 'apartment' || rawType === 'builder_floor' ? 'flat' : rawType === 'villa' ? 'independent_house' : rawType === 'studio' ? 'studio_1rk' : rawType;
+  const type: PropertyType = VALID_TYPES.has(mappedType as PropertyType) ? mappedType as PropertyType : 'flat';
   const mode = raw.mode === 'buy' ? 'buy' : raw.mode === 'rent' ? 'rent' : existing?.mode ?? 'rent';
 
   const rentVal = Number(raw.rent ?? raw.price ?? existing?.rent);
@@ -379,8 +49,11 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     throw new Error(`Valid non-negative rent/price is required for "${title}"`);
   }
 
-  let lat = Number(raw.lat ?? existing?.lat);
-  let lng = Number(raw.lng ?? existing?.lng);
+  const coords = raw.coordinates;
+  const coordinateObject = coords && typeof coords === 'object' && !Array.isArray(coords) ? coords as Record<string, unknown> : null;
+  const coordinateArray = Array.isArray(coords) ? coords : [];
+  let lat = Number(raw.lat ?? coordinateObject?.lat ?? coordinateArray[0] ?? raw.latitude ?? existing?.lat);
+  let lng = Number(raw.lng ?? coordinateObject?.lng ?? coordinateArray[1] ?? raw.longitude ?? existing?.lng);
   if (!isWithinNagpurBounds(lat, lng)) {
     const baseLat = matchedLoc ? matchedLoc.lat : NAGPUR_CITY.center[1];
     const baseLng = matchedLoc ? matchedLoc.lng : NAGPUR_CITY.center[0];
@@ -389,19 +62,21 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     lng = Number((baseLng + dLng).toFixed(6));
   }
 
-  const rawFurnishing = String(raw.furnishing ?? existing?.furnishing ?? 'semi-furnished') as FurnishingType;
+  const rawFurnishing = String(raw.furnishing ?? existing?.furnishing ?? 'semi-furnished').replaceAll('_', '-') as FurnishingType;
   const furnishing: FurnishingType = VALID_FURNISHING.has(rawFurnishing)
     ? rawFurnishing
     : rawFurnishing === ('fully-furnished' as string)
       ? 'furnished'
       : 'semi-furnished';
 
-  const available_for = Array.isArray(raw.available_for)
-    ? (raw.available_for.map((x) => String(x).trim()).filter(Boolean) as AvailableForOption[])
+  const preferences = raw.available_for ?? raw.tenant_preferences;
+  const available_for = Array.isArray(preferences)
+    ? (preferences.map((x) => String(x).trim()).filter(Boolean) as AvailableForOption[])
     : existing?.available_for ?? [];
 
-  const amenities = Array.isArray(raw.amenities)
-    ? raw.amenities.map((a) => String(a).trim()).filter(Boolean)
+  const rawAmenities = raw.amenities ?? raw.facilities;
+  const amenities = Array.isArray(rawAmenities)
+    ? rawAmenities.map((a) => String(a).trim()).filter(Boolean)
     : existing?.amenities ?? [];
 
   const photos = Array.isArray(raw.photos)
@@ -410,22 +85,25 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
       ? raw.images.map((p) => String(p).trim()).filter(Boolean)
       : existing?.photos ?? [];
 
-  const rawBhk = raw.bhk !== undefined ? raw.bhk : existing?.bhk;
+  const rawBhk = raw.bhk !== undefined ? raw.bhk : raw.bedrooms !== undefined ? raw.bedrooms : existing?.bhk;
   const bhk = rawBhk === null || rawBhk === '' || rawBhk === undefined ? null : Number(rawBhk);
 
   const rawArea = raw.area_sqft !== undefined ? raw.area_sqft : raw.areaSqft !== undefined ? raw.areaSqft : existing?.area_sqft;
   const area_sqft = rawArea === null || rawArea === '' || rawArea === undefined ? null : Number(rawArea);
 
-  const rawDeposit = raw.deposit !== undefined ? raw.deposit : existing?.deposit;
+  const rawDeposit = raw.deposit !== undefined ? raw.deposit : raw.security_deposit !== undefined ? raw.security_deposit : existing?.deposit;
   const deposit = rawDeposit === null || rawDeposit === '' || rawDeposit === undefined ? null : Number(rawDeposit);
 
   const is_sample = Boolean(raw.is_sample ?? raw.isPlaceholder ?? existing?.is_sample ?? false);
+  const listedBy = raw.listed_by === 'agent' ? 'broker' : raw.listed_by;
   const source: ListingSource =
     raw.source === 'owner' || raw.source === 'broker' || raw.source === 'sample'
       ? raw.source
-      : is_sample
-        ? 'sample'
-        : existing?.source ?? 'owner';
+      : listedBy === 'owner' || listedBy === 'broker'
+        ? listedBy
+        : is_sample
+          ? 'sample'
+          : existing?.source ?? 'owner';
 
   let contact: Listing['contact'] = existing?.contact ?? null;
   if (raw.contact && typeof raw.contact === 'object') {
@@ -461,17 +139,16 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
     source,
     verified: Boolean(raw.verified ?? existing?.verified ?? false),
     description: raw.description != null ? String(raw.description).trim() : existing?.description,
+    bathrooms: raw.bathrooms === null ? null : Number.isFinite(Number(raw.bathrooms)) ? Number(raw.bathrooms) : existing?.bathrooms,
+    floor: raw.floor == null ? existing?.floor ?? null : String(raw.floor),
+    facing: raw.facing == null ? existing?.facing ?? null : String(raw.facing),
+    parking: raw.parking == null ? existing?.parking ?? null : String(raw.parking),
+    area_type: raw.area_type == null ? existing?.area_type ?? null : String(raw.area_type),
+    data_source: String(raw.data_source ?? existing?.data_source ?? (typeof raw.source === 'string' && !['owner', 'broker', 'sample'].includes(raw.source) ? raw.source : '')).trim() || null,
+    source_url: String(raw.source_url ?? existing?.source_url ?? '').trim() || null,
+    pg_details: raw.pg_details && typeof raw.pg_details === 'object' ? raw.pg_details as Record<string, unknown> : existing?.pg_details ?? null,
   };
 }
-
-const INITIAL_LISTINGS: Listing[] = INITIAL_LISTINGS_RAW.map((raw) => {
-  const normalized = normalizeListingInput(raw);
-  return {
-    ...normalized,
-    id: normalized.id!,
-    posted_on: normalized.posted_on || '2026-12-02',
-  };
-});
 
 export class ListingStore {
   private filePath: string;
@@ -479,6 +156,28 @@ export class ListingStore {
 
   constructor(filePath: string = DEFAULT_DATA_FILE) {
     this.filePath = filePath;
+  }
+
+  private async seedCanonicalListings(): Promise<Listing[]> {
+    try {
+      const content = await fs.readFile(CANONICAL_DATA_FILE, 'utf-8');
+      const dataset = JSON.parse(content) as { metadata?: Record<string, unknown>; listings?: Record<string, unknown>[] };
+      if (Array.isArray(dataset.listings)) {
+        return dataset.listings.map((raw) => {
+          const normalized = normalizeListingInput({
+            ...raw,
+            data_source: dataset.metadata?.source ?? 'Square Yards',
+            source_url: dataset.metadata?.source_url,
+            posted_on: dataset.metadata?.retrieved_on,
+            is_sample: false,
+          });
+          return { ...normalized, id: normalized.id!, posted_on: normalized.posted_on || new Date().toISOString().slice(0, 10) };
+        });
+      }
+    } catch {
+      // No demo seed is used if the bundled source dataset is unavailable.
+    }
+    return [];
   }
 
   private async ensureInitialized(): Promise<Listing[]> {
@@ -494,8 +193,9 @@ export class ListingStore {
     } catch {
       // file missing or unreadable: seed initial Nagpur listings
     }
-    await this.save(INITIAL_LISTINGS);
-    return [...INITIAL_LISTINGS];
+    const seededListings = await this.seedCanonicalListings();
+    await this.save(seededListings);
+    return seededListings;
   }
 
   private async save(listings: Listing[]): Promise<void> {

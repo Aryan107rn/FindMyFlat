@@ -844,6 +844,12 @@ textarea {
   color: var(--text-muted);
 }
 
+.card-source {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
 .card-bottom {
   display: flex;
   align-items: baseline;

@@ -50,6 +50,8 @@ export const AVAILABLE_FOR_LABELS: Record<AvailableForOption, string> = {
   working_women: 'Working Women',
   working_men: 'Working Men',
   company_lease: 'Company Lease',
+  working_professionals: 'Working Professionals',
+  female: 'Women',
 };
 
 export const AMENITY_LABELS: Record<string, string> = {

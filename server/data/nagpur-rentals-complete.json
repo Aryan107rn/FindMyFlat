@@ -1,0 +1,1466 @@
+{
+  "metadata": {
+    "dataset_name": "Nagpur Rental Properties (Merged & Deduplicated)",
+    "city": "Nagpur",
+    "state": "Maharashtra",
+    "country": "India",
+    "currency": "INR",
+    "rent_period": "monthly",
+    "source": "Square Yards",
+    "total_unique_listings": 54,
+    "duplicates_removed": 28,
+    "coordinates_corrected": 7,
+    "source_url": "https://www.squareyards.com/rent/property-for-rent-in-shivaji-nagar-nagpur"
+  },
+  "locality_coordinates": {
+    "Bajaj Nagar": {
+      "lat": 21.1272,
+      "lng": 79.0639
+    },
+    "Beltarodi": {
+      "lat": 21.06684,
+      "lng": 79.074973
+    },
+    "Besa": {
+      "lat": 21.0856,
+      "lng": 79.0896
+    },
+    "Chhatrapati Square": {
+      "lat": 21.110759,
+      "lng": 79.070023
+    },
+    "Chinchbhavan": {
+      "lat": 21.0742,
+      "lng": 79.0648
+    },
+    "Clark Town": {
+      "lat": 21.16818,
+      "lng": 79.089397
+    },
+    "Dhantoli": {
+      "lat": 21.129134,
+      "lng": 79.079787
+    },
+    "Ganeshpeth Colony": {
+      "lat": 21.140284,
+      "lng": 79.095943
+    },
+    "Gorewada": {
+      "lat": 21.192872,
+      "lng": 79.05924
+    },
+    "Hanuman Nagar": {
+      "lat": 21.128257,
+      "lng": 79.099424
+    },
+    "Jaiprakash Nagar": {
+      "lat": 21.101638,
+      "lng": 79.065212
+    },
+    "Manewada": {
+      "lat": 21.094368,
+      "lng": 79.10846
+    },
+    "Manish Nagar": {
+      "lat": 21.0926,
+      "lng": 79.0741
+    },
+    "Medical Square": {
+      "lat": 21.131468,
+      "lng": 79.09745
+    },
+    "Nagpur Station": {
+      "lat": 21.15127,
+      "lng": 79.09044
+    },
+    "Nandanvan": {
+      "lat": 21.134836,
+      "lng": 79.122037
+    },
+    "Narendra Nagar": {
+      "lat": 21.10388,
+      "lng": 79.074718
+    },
+    "New Manish Nagar": {
+      "lat": 21.085387,
+      "lng": 79.067553
+    },
+    "Shilpa Society": {
+      "lat": 21.095939,
+      "lng": 79.077663
+    },
+    "Shree Nagar": {
+      "lat": 21.107975,
+      "lng": 79.079542
+    },
+    "Somalwada": {
+      "lat": 21.085096,
+      "lng": 79.072854
+    },
+    "Sonegaon": {
+      "lat": 21.098,
+      "lng": 79.049
+    },
+    "Uday Nagar": {
+      "lat": 21.10678,
+      "lng": 79.11615
+    },
+    "Ujwal Nagar": {
+      "lat": 21.095888,
+      "lng": 79.067839
+    },
+    "Vyankatesh Nagar": {
+      "lat": 21.112238,
+      "lng": 79.062667
+    }
+  },
+  "filters": {
+    "property_types": [
+      "apartment",
+      "independent_house",
+      "pg"
+    ],
+    "localities": [
+      "Bajaj Nagar",
+      "Beltarodi",
+      "Besa",
+      "Chhatrapati Square",
+      "Chinchbhavan",
+      "Clark Town",
+      "Dhantoli",
+      "Ganeshpeth Colony",
+      "Gorewada",
+      "Hanuman Nagar",
+      "Jaiprakash Nagar",
+      "Manewada",
+      "Manish Nagar",
+      "Medical Square",
+      "Nagpur Station",
+      "Nandanvan",
+      "Narendra Nagar",
+      "New Manish Nagar",
+      "Shilpa Society",
+      "Shree Nagar",
+      "Somalwada",
+      "Sonegaon",
+      "Uday Nagar",
+      "Ujwal Nagar",
+      "Vyankatesh Nagar"
+    ],
+    "bedrooms": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "furnishing": [
+      "furnished",
+      "semi_furnished",
+      "unfurnished"
+    ],
+    "listed_by": [
+      "owner",
+      "agent"
+    ],
+    "facilities": [
+      "basement",
+      "clubhouse",
+      "free_hold",
+      "gym",
+      "lift",
+      "metro_connectivity",
+      "pooja_room",
+      "power_backup",
+      "security",
+      "spacious",
+      "swimming_pool",
+      "terrace",
+      "well_ventilated"
+    ]
+  },
+  "listings": [
+    {
+      "id": "NGP-001",
+      "title": "3 BHK Flat for Rent in Nagpur Station",
+      "property_type": "apartment",
+      "locality": "Nagpur Station",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 35000,
+      "area_sqft": 1700,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.15127,
+        "lng": 79.09044
+      }
+    },
+    {
+      "id": "NGP-002",
+      "title": "3 BHK Flat for Rent in Shilpa Society",
+      "property_type": "apartment",
+      "locality": "Shilpa Society",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 23000,
+      "area_sqft": 1250,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "3rd of 4 Floors",
+      "facing": "east",
+      "parking": null,
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.095939,
+        "lng": 79.077663
+      }
+    },
+    {
+      "id": "NGP-003",
+      "title": "1 BHK Flat for Rent in Somalwada",
+      "property_type": "apartment",
+      "locality": "Somalwada",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "rent": 10000,
+      "area_sqft": 450,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "2nd",
+      "facing": "east",
+      "parking": "1 Covered + 2 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.085096,
+        "lng": 79.072854
+      }
+    },
+    {
+      "id": "NGP-004",
+      "title": "2 BHK House for Rent in Narendra Nagar",
+      "property_type": "independent_house",
+      "locality": "Narendra Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 18000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "unfurnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Open Parking",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "owner",
+      "coordinates": {
+        "lat": 21.10388,
+        "lng": 79.074718
+      }
+    },
+    {
+      "id": "NGP-005",
+      "title": "3 BHK Flat for Rent in Nagpur Station",
+      "property_type": "apartment",
+      "locality": "Nagpur Station",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 28000,
+      "area_sqft": 1800,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "2nd of 5 Floors",
+      "facing": "east",
+      "parking": "2 Covered + 3 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.15127,
+        "lng": 79.09044
+      }
+    },
+    {
+      "id": "NGP-006",
+      "title": "4 BHK House for Rent in Manewada",
+      "property_type": "independent_house",
+      "locality": "Manewada",
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "rent": 5000,
+      "area_sqft": 900,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": null,
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "owner",
+      "coordinates": {
+        "lat": 21.093212,
+        "lng": 79.108638
+      }
+    },
+    {
+      "id": "NGP-007",
+      "title": "1 BHK House for Rent in Beltarodi",
+      "property_type": "independent_house",
+      "locality": "Beltarodi",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "rent": 10000,
+      "area_sqft": 1050,
+      "area_type": "plot",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "2 Covered + 2 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "owner",
+      "coordinates": {
+        "lat": 21.06684,
+        "lng": 79.074973
+      }
+    },
+    {
+      "id": "NGP-008",
+      "title": "2 BHK Flat for Rent in Vyankatesh Nagar",
+      "property_type": "apartment",
+      "locality": "Vyankatesh Nagar",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent": 9000,
+      "area_sqft": 728,
+      "area_type": "built_up",
+      "furnishing": "unfurnished",
+      "floor": "2nd of 3 Floors",
+      "facing": null,
+      "parking": "1 Open Parking",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "owner",
+      "coordinates": {
+        "lat": 21.112238,
+        "lng": 79.062667
+      }
+    },
+    {
+      "id": "NGP-009",
+      "title": "2 BHK Flat for Rent in Bajaj Nagar",
+      "property_type": "apartment",
+      "locality": "Bajaj Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 25000,
+      "area_sqft": 800,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "1st of 4 Floors",
+      "facing": "west",
+      "parking": "1 Covered Parking",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.1272,
+        "lng": 79.0639
+      }
+    },
+    {
+      "id": "NGP-010",
+      "title": "3 BHK Flat for Rent in Ujwal Nagar",
+      "property_type": "apartment",
+      "locality": "Ujwal Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 26000,
+      "area_sqft": 2000,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "2nd of 7 Floors",
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.095838,
+        "lng": 79.067642
+      }
+    },
+    {
+      "id": "NGP-011",
+      "title": "2 BHK Flat for Rent in Manewada",
+      "property_type": "apartment",
+      "locality": "Manewada",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 15000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "2nd of 3 Floors",
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "lift",
+        "security"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.095523,
+        "lng": 79.108282
+      }
+    },
+    {
+      "id": "NGP-012",
+      "title": "2 BHK Flat for Rent in Hanuman Nagar",
+      "property_type": "apartment",
+      "locality": "Hanuman Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 30000,
+      "area_sqft": 900,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "1st of 11 Floors",
+      "facing": "east",
+      "parking": null,
+      "facilities": [
+        "basement"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.128257,
+        "lng": 79.099424
+      }
+    },
+    {
+      "id": "NGP-013",
+      "title": "2 BHK House for Rent in Manish Nagar",
+      "property_type": "independent_house",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 21500,
+      "area_sqft": 1158,
+      "area_type": "built_up",
+      "furnishing": "unfurnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered Parking",
+      "facilities": [
+        "basement"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.084563,
+        "lng": 79.091631
+      }
+    },
+    {
+      "id": "NGP-014",
+      "title": "4 BHK Flat for Rent in Ujwal Nagar",
+      "property_type": "apartment",
+      "locality": "Ujwal Nagar",
+      "bedrooms": 4,
+      "bathrooms": 4,
+      "rent": 51000,
+      "area_sqft": 1800,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.095939,
+        "lng": 79.068036
+      }
+    },
+    {
+      "id": "NGP-015",
+      "title": "2 BHK Flat for Rent in Jaiprakash Nagar",
+      "property_type": "apartment",
+      "locality": "Jaiprakash Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 27000,
+      "area_sqft": 1100,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "free_hold",
+        "well_ventilated"
+      ],
+      "tenant_preferences": [
+        "family",
+        "bachelors"
+      ],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.101638,
+        "lng": 79.065212
+      }
+    },
+    {
+      "id": "NGP-016",
+      "title": "3 BHK Flat for Rent in New Manish Nagar",
+      "property_type": "apartment",
+      "locality": "New Manish Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 25000,
+      "area_sqft": 1450,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "5th of 7 Floors",
+      "facing": "east",
+      "parking": null,
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.085724,
+        "lng": 79.067336
+      }
+    },
+    {
+      "id": "NGP-017",
+      "title": "3 BHK Flat for Rent in Chhatrapati Square",
+      "property_type": "apartment",
+      "locality": "Chhatrapati Square",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 40000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.110759,
+        "lng": 79.070023
+      }
+    },
+    {
+      "id": "NGP-018",
+      "title": "2 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 17000,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.0926,
+        "lng": 79.0741
+      }
+    },
+    {
+      "id": "NGP-019",
+      "title": "2 BHK Flat for Rent in Uday Nagar",
+      "property_type": "apartment",
+      "locality": "Uday Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 19500,
+      "area_sqft": 1100,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered Parking",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.10678,
+        "lng": 79.11615
+      }
+    },
+    {
+      "id": "NGP-020",
+      "title": "3 BHK House for Rent in Manish Nagar",
+      "property_type": "independent_house",
+      "locality": "Manish Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 19000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-021",
+      "title": "2 BHK Flat for Rent in Medical Square",
+      "property_type": "apartment",
+      "locality": "Medical Square",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 22000,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "2nd",
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.131468,
+        "lng": 79.09745
+      }
+    },
+    {
+      "id": "NGP-022",
+      "title": "3 BHK House for Rent in Manish Nagar",
+      "property_type": "independent_house",
+      "locality": "Manish Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 26000,
+      "area_sqft": 1300,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-023",
+      "title": "2 BHK House for Rent in Manish Nagar",
+      "property_type": "independent_house",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 21000,
+      "area_sqft": 1100,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Open Parking",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-024",
+      "title": "2 BHK Flat for Rent in New Manish Nagar",
+      "property_type": "apartment",
+      "locality": "New Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 20000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "well_ventilated",
+        "spacious",
+        "metro_connectivity"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.085051,
+        "lng": 79.067771
+      }
+    },
+    {
+      "id": "NGP-025",
+      "title": "3 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 18000,
+      "area_sqft": 1370,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "3rd of 3 Floors",
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-026",
+      "title": "3 BHK Flat for Rent in Manewada",
+      "property_type": "apartment",
+      "locality": "Manewada",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "rent": 24000,
+      "area_sqft": 1250,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "1st of 5 Floors",
+      "facing": "east",
+      "parking": "1 covered + 1 open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093212,
+        "lng": 79.108638
+      }
+    },
+    {
+      "id": "NGP-027",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 25000,
+      "area_sqft": 1100,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-028",
+      "title": "6 BHK House for Rent in Manish Nagar",
+      "property_type": "independent_house",
+      "locality": "Manish Nagar",
+      "bedrooms": 6,
+      "bathrooms": 4,
+      "rent": 32000,
+      "area_sqft": 1400,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "spacious"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093843,
+        "lng": 79.075014
+      }
+    },
+    {
+      "id": "NGP-029",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 13000,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086495,
+        "lng": 79.086426
+      }
+    },
+    {
+      "id": "NGP-030",
+      "title": "3 BHK Flat for Rent in Ganeshpeth Colony",
+      "property_type": "apartment",
+      "locality": "Ganeshpeth Colony",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 23000,
+      "area_sqft": 1650,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "5th of 10 Floors",
+      "facing": "north",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.140284,
+        "lng": 79.095943
+      }
+    },
+    {
+      "id": "NGP-031",
+      "title": "2 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 22000,
+      "area_sqft": 1012,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": "3rd of 4 Floors",
+      "facing": "west",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.094011,
+        "lng": 79.076223
+      }
+    },
+    {
+      "id": "NGP-032",
+      "title": "3 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 35000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-033",
+      "title": "3 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 28000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "spacious",
+        "gym"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-034",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 20000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [
+        "family"
+      ],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-035",
+      "title": "3 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 23000,
+      "area_sqft": 1300,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-036",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 25000,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "2nd",
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086495,
+        "lng": 79.086426
+      }
+    },
+    {
+      "id": "NGP-037",
+      "title": "3 BHK Flat for Rent in Narendra Nagar",
+      "property_type": "apartment",
+      "locality": "Narendra Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 28000,
+      "area_sqft": 1550,
+      "area_type": "built_up",
+      "furnishing": "unfurnished",
+      "floor": "5th",
+      "facing": "east",
+      "parking": "1 Covered + 2 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.104141,
+        "lng": 79.077275
+      }
+    },
+    {
+      "id": "NGP-038",
+      "title": "2 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 14000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-039",
+      "title": "2 BHK Flat for Rent in Narendra Nagar",
+      "property_type": "apartment",
+      "locality": "Narendra Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 25000,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "2nd",
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "gym"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.10388,
+        "lng": 79.074718
+      }
+    },
+    {
+      "id": "NGP-040",
+      "title": "3 BHK Flat for Rent in Dhantoli",
+      "property_type": "apartment",
+      "locality": "Dhantoli",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 52000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "4th",
+      "facing": "east",
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.129134,
+        "lng": 79.079787
+      }
+    },
+    {
+      "id": "NGP-041",
+      "title": "3 BHK Flat for Rent in Shree Nagar",
+      "property_type": "apartment",
+      "locality": "Shree Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 29000,
+      "area_sqft": 1500,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "spacious",
+        "metro_connectivity"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.107975,
+        "lng": 79.079542
+      }
+    },
+    {
+      "id": "NGP-042",
+      "title": "3 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 17500,
+      "area_sqft": 1300,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.0856,
+        "lng": 79.0896
+      }
+    },
+    {
+      "id": "NGP-043",
+      "title": "3 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 26000,
+      "area_sqft": 1350,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093606,
+        "lng": 79.072943
+      }
+    },
+    {
+      "id": "NGP-044",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 14000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [
+        "family",
+        "bachelors"
+      ],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086519,
+        "lng": 79.089299
+      }
+    },
+    {
+      "id": "NGP-045",
+      "title": "2 BHK Flat for Rent in Manish Nagar",
+      "property_type": "apartment",
+      "locality": "Manish Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 20000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [],
+      "tenant_preferences": [
+        "family",
+        "bachelors"
+      ],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.093843,
+        "lng": 79.075014
+      }
+    },
+    {
+      "id": "NGP-046",
+      "title": "2 BHK Flat for Rent in Uday Nagar",
+      "property_type": "apartment",
+      "locality": "Uday Nagar",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 19500,
+      "area_sqft": 1000,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "2nd of 6 Floors",
+      "facing": "east",
+      "parking": null,
+      "facilities": [
+        "pooja_room",
+        "gym"
+      ],
+      "tenant_preferences": [],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.10678,
+        "lng": 79.11615
+      }
+    },
+    {
+      "id": "NGP-047",
+      "title": "2 BHK Flat for Rent in Besa",
+      "property_type": "apartment",
+      "locality": "Besa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 19000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 Covered + 1 Open",
+      "facilities": [
+        "spacious",
+        "power_backup",
+        "security",
+        "swimming_pool",
+        "clubhouse"
+      ],
+      "tenant_preferences": [
+        "family"
+      ],
+      "listed_by": "agent",
+      "coordinates": {
+        "lat": 21.086815,
+        "lng": 79.087785
+      }
+    },
+    {
+      "id": "NGP-048",
+      "title": "3 BHK Flat for Rent in Clark Town",
+      "property_type": "apartment",
+      "locality": "Clark Town",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "rent": 35000,
+      "area_sqft": 1650,
+      "area_type": "built_up",
+      "furnishing": "furnished",
+      "floor": "6 of 8 Floors",
+      "facing": "east",
+      "parking": "1 covered + 2 open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.167919,
+        "lng": 79.090895
+      }
+    },
+    {
+      "id": "NGP-049",
+      "title": "2 BHK Flat for Rent in Sonegaon",
+      "property_type": "apartment",
+      "locality": "Sonegaon",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 25000,
+      "area_sqft": 750,
+      "area_type": "unspecified",
+      "furnishing": "semi_furnished",
+      "floor": "3 of 7 Floors",
+      "facing": "east",
+      "parking": "1 covered",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.098,
+        "lng": 79.049
+      }
+    },
+    {
+      "id": "NGP-050",
+      "title": "3 BHK House for Rent in Gorewada",
+      "property_type": "independent_house",
+      "locality": "Gorewada",
+      "bedrooms": 3,
+      "bathrooms": 4,
+      "rent": 22000,
+      "area_sqft": 1600,
+      "area_type": "built_up",
+      "furnishing": "unfurnished",
+      "floor": null,
+      "facing": "east",
+      "parking": "1 covered + 1 open",
+      "facilities": [
+        "terrace"
+      ],
+      "tenant_preferences": [],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.192872,
+        "lng": 79.05924
+      }
+    },
+    {
+      "id": "NGP-051",
+      "title": "Girls PG for Rent in Nandanvan",
+      "property_type": "pg",
+      "locality": "Nandanvan",
+      "bedrooms": null,
+      "bathrooms": null,
+      "rent": 8000,
+      "area_sqft": null,
+      "area_type": null,
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": null,
+      "facilities": [],
+      "tenant_preferences": [
+        "female"
+      ],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.134282,
+        "lng": 79.118522
+      },
+      "pg_details": {
+        "rent_unit": "starting_monthly",
+        "gender_preference": "female",
+        "room_types": [
+          "private",
+          "shared_2"
+        ],
+        "food_available": true,
+        "security_deposit": "one_month"
+      }
+    },
+    {
+      "id": "NGP-052",
+      "title": "Girls PG for Rent in Nandanvan",
+      "property_type": "pg",
+      "locality": "Nandanvan",
+      "bedrooms": null,
+      "bathrooms": null,
+      "rent": 15000,
+      "area_sqft": null,
+      "area_type": null,
+      "furnishing": "furnished",
+      "floor": null,
+      "facing": null,
+      "parking": null,
+      "facilities": [],
+      "tenant_preferences": [
+        "female"
+      ],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.135389,
+        "lng": 79.125551
+      },
+      "pg_details": {
+        "rent_unit": "starting_monthly",
+        "gender_preference": "female",
+        "room_types": [
+          "private",
+          "shared_2"
+        ],
+        "food_available": true,
+        "security_deposit": "one_month"
+      }
+    },
+    {
+      "id": "NGP-053",
+      "title": "4 BHK Flat for Rent in Clark Town",
+      "property_type": "apartment",
+      "locality": "Clark Town",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "rent": 41000,
+      "area_sqft": 2005,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "2 covered + 2 open",
+      "facilities": [
+        "pooja_room"
+      ],
+      "tenant_preferences": [],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.16844,
+        "lng": 79.087898
+      }
+    },
+    {
+      "id": "NGP-054",
+      "title": "2 BHK Flat for Rent in Chinchbhavan",
+      "property_type": "apartment",
+      "locality": "Chinchbhavan",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent": 17000,
+      "area_sqft": 1200,
+      "area_type": "built_up",
+      "furnishing": "semi_furnished",
+      "floor": null,
+      "facing": null,
+      "parking": "1 covered + 1 open",
+      "facilities": [],
+      "tenant_preferences": [],
+      "listed_by": null,
+      "coordinates": {
+        "lat": 21.085051,
+        "lng": 79.067771
+      }
+    }
+  ]
+}

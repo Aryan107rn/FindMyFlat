@@ -9,17 +9,18 @@ Interactive map-first housing & rent-room discovery web app built exclusively fo
   - **Flats (`flat`)**: Landscaped courtyard pad, ground lobby podium + entrance canopy, stepped residential tower + side wing with protruding floor/balcony slabs, and rooftop penthouse crown.
   - **Independent Houses (`independent_house`)**: Green garden lawn, perimeter compound wall with front gate gap, cream walls, front porch veranda, 7-step pitched terracotta roof, and chimney stack.
   - **Rooms / PGs / 1 RK (`room`, `pg`, `studio_1rk`)**: Compact co-living block with balcony bands and rooftop terrace.
-- **80 Nagpur Localities & Indicative Rent Benchmarks**: Browse all 80 Nagpur localities across `Prime`, `Upper Mid`, `Mid`, `Budget`, and `Outskirts` tiers with indicative monthly rent ranges (`PG/Room`, `1 RK`, `1 BHK`, `2 BHK`, `3 BHK`).
+- **96 Nagpur Localities & Indicative Rent Benchmarks**: Browse Nagpur localities across `Prime`, `Upper Mid`, `Mid`, `Budget`, and `Outskirts` tiers with indicative monthly rent ranges (`PG/Room`, `1 RK`, `1 BHK`, `2 BHK`, `3 BHK`).
 - **Interactive Filters & Zero Dead-Ends**:
   - Quick chips for `All`, `Flats`, `Houses`, `Rooms & PGs`, `1 RK`, `BHK`, `Budget` (with interactive rent slider + presets), `Furnishing`, `For` (preferred tenant), and full `Filters` modal (including `Minimum Area` slider, locality, tier, amenities, verified, and saved).
   - Removable active filter pills and URL query sync (`?types=...`, `?bhk=...`, `?locality=...`, `?place=...`).
   - Smart proximity fallback: when a chosen locality or strict filter has no exact match, the drawer and map automatically display the nearest Nagpur options alongside that locality's indicative rent benchmark.
+- **Square Yards Nagpur Rental Dataset**: 54 imported listings across 25 named areas, with property details, source attribution, area-specific map coordinates, and 3D apartment/house models. Source records are third-party listings and are not independently verified.
 - **Full CRUD, Bulk JSON Import & Export**: Add single listings (with click-on-map coordinate picker), edit pre-filled listings, 2-step delete confirmation, bulk import JSON (`locality_id` auto-geocodes to Nagpur coordinates when `lat`/`lng` are `null`), and export filtered listings to JSON.
 
 ## Project Structure
 
 ```text
-├── shared/   # @findmyflat/shared — TS types, 80 Nagpur localities, filters & INR utils
+├── shared/   # @findmyflat/shared — TS types, 96 Nagpur localities, filters & INR utils
 ├── server/   # @findmyflat/server — Express 5 REST API + JSON file persistence
 └── client/   # @findmyflat/client — React 19 + Vite + MapLibre GL JS frontend
 ```
@@ -63,7 +64,9 @@ npm test           # Run Vitest suite (shared filters, server API, 3D building g
 
 ## Importing Nagpur Data
 
-Use **+ Add / Import** in the UI or `POST /api/listings/import`:
+The canonical bundled data is `server/data/nagpur-rentals-complete.json`; the app's normalized runtime listings are in `server/data/nagpur-listings.json`. The imported dataset currently contains 54 deduplicated records from Square Yards and retains the source link on each listing.
+
+Use **+ Add / Import** in the UI or `POST /api/listings/import` to add or replace listings:
 
 ```json
 {

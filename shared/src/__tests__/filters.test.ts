@@ -86,8 +86,8 @@ const sampleListings: Listing[] = [
 ];
 
 describe('shared Nagpur filters, localities & INR utils', () => {
-  it('contains all 80 Nagpur localities with valid coordinates and indicative rents', () => {
-    expect(NAGPUR_LOCALITIES).toHaveLength(80);
+  it('contains all 96 Nagpur localities with valid coordinates and indicative rents', () => {
+    expect(NAGPUR_LOCALITIES).toHaveLength(96);
     expect(findLocality('dharampeth')?.indicative_rent_inr_per_month['2bhk'].min).toBe(18000);
     expect(findLocality('Manish Nagar')?.tier).toBe('upper_mid');
   });

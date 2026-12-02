@@ -7,7 +7,9 @@ export type AvailableForOption =
   | 'students'
   | 'working_women'
   | 'working_men'
-  | 'company_lease';
+  | 'company_lease'
+  | 'working_professionals'
+  | 'female';
 export type LocalityTier = 'premium' | 'upper_mid' | 'mid' | 'budget' | 'outskirts';
 export type ListingSource = 'owner' | 'broker' | 'sample';
 
@@ -79,6 +81,14 @@ export interface Listing {
   source: ListingSource;
   verified: boolean;
   description?: string;
+  bathrooms?: number | null;
+  floor?: string | null;
+  facing?: string | null;
+  parking?: string | null;
+  area_type?: string | null;
+  data_source?: string | null;
+  source_url?: string | null;
+  pg_details?: Record<string, unknown> | null;
 }
 
 export type CreateListingInput = Omit<Listing, 'id' | 'posted_on'> & {
