@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_FILTERS,
+  findHub,
   findLocality,
   formatINR,
+  fuzzySimilarity,
+  haversineKm,
   matchesListing,
+  NAGPUR_HUBS,
   NAGPUR_LOCALITIES,
   parseINR,
   sortListings,
@@ -111,5 +115,14 @@ describe('shared Nagpur filters, localities & INR utils', () => {
     expect(asc.map((l) => l.id)).toEqual(['sample-004', 'sample-005', 'sample-001']);
     const featured = sortListings(sampleListings, 'featured');
     expect(featured[0].id).toBe('sample-004');
+  });
+
+  it('supports Nagpur hub radius matching and typo-tolerant similarity scoring', () => {
+    expect(NAGPUR_HUBS.length).toBeGreaterThanOrEqual(10);
+    const vnit = findHub('vnit-nagpur')!;
+    expect(haversineKm(vnit.lat, vnit.lng, 21.1422, 79.0558)).toBeLessThan(3);
+    expect(sampleListings.filter((l) => matchesListing(l, { ...DEFAULT_FILTERS, nearHub: 'vnit-nagpur', maxKm: 3 }))).toHaveLength(1);
+    expect(fuzzySimilarity('dharmpeth', 'Dharampeth')).toBeGreaterThan(0.45);
+    expect(fuzzySimilarity('sitabardi', 'Sitabuldi')).toBeGreaterThan(0.3);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AVAILABLE_FOR_LABELS,
   findLocality,
@@ -8,6 +8,7 @@ import {
   PROPERTY_TYPE_LABELS,
   TIER_LABELS,
   type Listing,
+  type PublicUser,
 } from '@findmyflat/shared';
 import {
   ArrowLeft,
@@ -18,6 +19,7 @@ import {
   Calendar,
   Home,
   MapPin,
+  MessageSquare,
   Navigation,
   Pencil,
   Phone,
@@ -31,26 +33,45 @@ import {
 interface PlaceDetailSheetProps {
   listing: Listing;
   isSaved: boolean;
+  user: PublicUser | null;
+  canManage: boolean;
   onToggleSave: (id: string) => void;
   onBack: () => void;
   onEdit: (listing: Listing) => void;
   onDelete: (id: string) => void;
   onShare: (listing: Listing) => void;
+  onRequestVisit: (listingId: string, preferredDate: string, message: string) => Promise<void>;
+  onRequireAuth: () => void;
 }
 
 export function PlaceDetailSheet({
   listing,
   isSaved,
+  user,
+  canManage,
   onToggleSave,
   onBack,
   onEdit,
   onDelete,
   onShare,
+  onRequestVisit,
+  onRequireAuth,
 }: PlaceDetailSheetProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [visitDate, setVisitDate] = useState(() => {
+    const d = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [visitMessage, setVisitMessage] = useState('');
+  const [visitSending, setVisitSending] = useState(false);
+  const [visitSent, setVisitSent] = useState(false);
+  const [visitError, setVisitError] = useState<string | null>(null);
 
   useEffect(() => {
     setConfirmDelete(false);
+    setVisitSent(false);
+    setVisitError(null);
+    setVisitMessage('');
   }, [listing.id]);
 
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`;
@@ -72,15 +93,17 @@ export function PlaceDetailSheet({
           <span>Back to results</span>
         </button>
         <div className="detail-nav-actions">
-          <button
-            type="button"
-            className="icon-pill"
-            title="Edit listing"
-            aria-label="Edit listing"
-            onClick={() => onEdit(listing)}
-          >
-            <Pencil size={15} />
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              className="icon-pill"
+              title="Edit listing"
+              aria-label="Edit listing"
+              onClick={() => onEdit(listing)}
+            >
+              <Pencil size={15} />
+            </button>
+          )}
           <button
             type="button"
             className={`icon-pill ${isSaved ? 'saved' : ''}`}
@@ -92,26 +115,27 @@ export function PlaceDetailSheet({
           <button type="button" className="icon-pill" title="Share link" onClick={() => onShare(listing)}>
             <Share2 size={16} />
           </button>
-          {confirmDelete ? (
-            <button
-              type="button"
-              className="confirm-del-btn"
-              onClick={() => onDelete(listing.id)}
-              onBlur={() => setConfirmDelete(false)}
-            >
-              Confirm delete
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="icon-pill danger"
-              title="Delete listing"
-              aria-label="Delete listing"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 size={16} />
-            </button>
-          )}
+          {canManage &&
+            (confirmDelete ? (
+              <button
+                type="button"
+                className="confirm-del-btn"
+                onClick={() => onDelete(listing.id)}
+                onBlur={() => setConfirmDelete(false)}
+              >
+                Confirm delete
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="icon-pill danger"
+                title="Delete listing"
+                aria-label="Delete listing"
+                onClick={() => setConfirmDelete(true)}
+              >
+                <Trash2 size={16} />
+              </button>
+            ))}
         </div>
       </div>
 
@@ -231,7 +255,7 @@ export function PlaceDetailSheet({
           </section>
         )}
 
-        {(listing.gender_preference || listing.sharing_type?.length) && (
+        {Boolean(listing.gender_preference || listing.sharing_type?.length) && (
           <section className="detail-sec">
             <h3>PG Preferences</h3>
             <p>
@@ -370,14 +394,83 @@ export function PlaceDetailSheet({
             )}
             {listing.contact.phone && (
               <div className="contact-actions">
-                <a href={`tel:${listing.contact.phone}`} className="contact-link">
-                  <Phone size={14} />
-                  {listing.contact.phone}
-                </a>
+                {listing.contact.phone.includes('•') ? (
+                  <button type="button" className="link-btn" onClick={onRequireAuth}>
+                    <Phone size={14} />
+                    <span>{listing.contact.phone} · Sign in to reveal</span>
+                  </button>
+                ) : (
+                  <a href={`tel:${listing.contact.phone}`} className="contact-link">
+                    <Phone size={14} />
+                    {listing.contact.phone}
+                  </a>
+                )}
               </div>
             )}
           </section>
         )}
+
+        <section className="detail-sec visit-box">
+          <h3>
+            <MessageSquare size={14} style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Schedule a Visit
+          </h3>
+          {!user ? (
+            <div className="visit-guest">
+              <p className="bench-note" style={{ marginBottom: 8 }}>
+                Sign in to book a property visit or contact the owner directly.
+              </p>
+              <button type="button" className="btn-primary" onClick={onRequireAuth}>
+                Sign in to Request Visit
+              </button>
+            </div>
+          ) : listing.owner_id === user.id ? (
+            <p className="bench-note">This is your property listing. Manage incoming visits from Visit Requests.</p>
+          ) : visitSent ? (
+            <div className="visit-success">Visit request sent to owner! Track status in Visits.</div>
+          ) : (
+            <form
+              className="visit-form"
+              onSubmit={async (e: FormEvent) => {
+                e.preventDefault();
+                setVisitError(null);
+                setVisitSending(true);
+                try {
+                  await onRequestVisit(listing.id, visitDate, visitMessage);
+                  setVisitSent(true);
+                  setVisitMessage('');
+                } catch (err) {
+                  setVisitError(err instanceof Error ? err.message : 'Unable to send inquiry');
+                } finally {
+                  setVisitSending(false);
+                }
+              }}
+            >
+              <div className="visit-row">
+                <label htmlFor="visit-date">Preferred date</label>
+                <input
+                  id="visit-date"
+                  type="date"
+                  required
+                  value={visitDate}
+                  onChange={(e) => setVisitDate(e.target.value)}
+                />
+              </div>
+              <textarea
+                rows={2}
+                required
+                minLength={5}
+                placeholder="Introduce yourself & preferred visiting time..."
+                value={visitMessage}
+                onChange={(e) => setVisitMessage(e.target.value)}
+              />
+              {visitError && <div className="form-error">{visitError}</div>}
+              <button type="submit" className="btn-primary" disabled={visitSending}>
+                {visitSending ? 'Sending...' : 'Request Visit'}
+              </button>
+            </form>
+          )}
+        </section>
       </div>
     </div>
   );

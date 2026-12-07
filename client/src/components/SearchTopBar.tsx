@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AVAILABLE_FOR_LABELS,
   countActiveFilters,
+  findHub,
   formatINR,
   FURNISHING_LABELS,
+  fuzzySimilarity,
+  NAGPUR_HUBS,
   NAGPUR_LOCALITIES,
   parseINR,
   TIER_LABELS,
@@ -11,8 +14,10 @@ import {
   type FilterCriteria,
   type FurnishingType,
   type Listing,
+  type NagpurHub,
   type NagpurLocality,
   type PropertyType,
+  type PublicUser,
 } from '@findmyflat/shared';
 import {
   BedDouble,
@@ -20,11 +25,14 @@ import {
   ChevronDown,
   Home,
   MapPin,
+  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Search,
   SlidersHorizontal,
+  TrainFront,
+  UserRound,
   X,
 } from 'lucide-react';
 
@@ -32,26 +40,36 @@ interface SearchTopBarProps {
   filters: FilterCriteria;
   onChange: (next: FilterCriteria) => void;
   listings: Listing[];
+  user: PublicUser | null;
+  pendingInquiriesCount: number;
   drawerOpen: boolean;
   onToggleDrawer: () => void;
   onSelectLocality: (loc: NagpurLocality) => void;
+  onSelectHub: (hub: NagpurHub) => void;
   onSelectListing: (id: string) => void;
   onOpenMoreFilters: () => void;
   onOpenAddModal: () => void;
+  onOpenAuth: () => void;
+  onOpenInquiries: () => void;
 }
 
-type PopoverKind = 'bhk' | 'budget' | 'furnishing' | 'for' | null;
+type PopoverKind = 'bhk' | 'budget' | 'furnishing' | 'for' | 'hub' | null;
 
 export function SearchTopBar({
   filters,
   onChange,
   listings,
+  user,
+  pendingInquiriesCount,
   drawerOpen,
   onToggleDrawer,
   onSelectLocality,
+  onSelectHub,
   onSelectListing,
   onOpenMoreFilters,
   onOpenAddModal,
+  onOpenAuth,
+  onOpenInquiries,
 }: SearchTopBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [focused, setFocused] = useState(false);
@@ -79,29 +97,50 @@ export function SearchTopBar({
   }, [filters.minPrice, filters.maxPrice]);
 
   const suggestions = useMemo(() => {
-    const q = filters.q.trim().toLowerCase();
+    const q = filters.q.trim();
     if (!q) {
       return {
-        localities: NAGPUR_LOCALITIES.slice(0, 7),
+        localities: NAGPUR_LOCALITIES.slice(0, 5),
+        hubs: NAGPUR_HUBS.slice(0, 3),
         places: [] as Listing[],
       };
     }
-    const localities = NAGPUR_LOCALITIES.filter(
-      (l) =>
-        l.name.toLowerCase().includes(q) ||
-        l.zone.toLowerCase().includes(q) ||
-        l.note.toLowerCase().includes(q),
-    ).slice(0, 6);
+    const localities = NAGPUR_LOCALITIES.map((l) => ({
+      loc: l,
+      score: Math.max(fuzzySimilarity(q, l.name), fuzzySimilarity(q, l.zone) * 0.75),
+    }))
+      .filter((x) => x.score >= 0.3)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+      .map((x) => x.loc);
+
+    const hubs = NAGPUR_HUBS.map((h) => ({
+      hub: h,
+      score: Math.max(fuzzySimilarity(q, h.name), fuzzySimilarity(q, h.note) * 0.7),
+    }))
+      .filter((x) => x.score >= 0.3)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((x) => x.hub);
+
     const places = listings
-      .filter(
-        (l) =>
-          l.title.toLowerCase().includes(q) ||
-          l.locality_name.toLowerCase().includes(q) ||
-          l.address.toLowerCase().includes(q),
-      )
-      .slice(0, 5);
-    return { localities, places };
+      .map((l) => ({
+        listing: l,
+        score: Math.max(
+          fuzzySimilarity(q, l.title),
+          fuzzySimilarity(q, l.locality_name),
+          fuzzySimilarity(q, l.address),
+        ),
+      }))
+      .filter((x) => x.score >= 0.32)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+      .map((x) => x.listing);
+
+    return { localities, hubs, places };
   }, [filters.q, listings]);
+
+  const activeHub = filters.nearHub ? findHub(filters.nearHub) : undefined;
 
   const activeCount = countActiveFilters(filters);
   const budgetLabel =
@@ -177,8 +216,33 @@ export function SearchTopBar({
             <kbd className="search-kbd">/</kbd>
           )}
 
-          {focused && (suggestions.localities.length > 0 || suggestions.places.length > 0) && (
+          {focused && (suggestions.localities.length > 0 || suggestions.hubs.length > 0 || suggestions.places.length > 0) && (
             <div className="search-dropdown">
+              {suggestions.hubs.length > 0 && (
+                <div className="drop-section">
+                  <div className="drop-title">Metro &amp; Nagpur Hubs</div>
+                  {suggestions.hubs.map((hub) => (
+                    <button
+                      key={hub.id}
+                      type="button"
+                      className="drop-item"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        onChange({ ...filters, q: '', nearHub: hub.id, maxKm: filters.maxKm ?? 3, sortBy: 'distance_asc' });
+                        onSelectHub(hub);
+                        setFocused(false);
+                      }}
+                    >
+                      <TrainFront size={15} className="drop-ico" />
+                      <span className="drop-main">
+                        <strong>{hub.name}</strong>
+                        <small>{hub.note}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {suggestions.localities.length > 0 && (
                 <div className="drop-section">
                   <div className="drop-title">
@@ -291,6 +355,16 @@ export function SearchTopBar({
 
         <button
           type="button"
+          className={`map-chip ${filters.nearHub ? 'active' : ''}`}
+          onClick={() => setOpenMenu((m) => (m === 'hub' ? null : 'hub'))}
+        >
+          <TrainFront size={13} />
+          {activeHub ? `${activeHub.name.split(' ')[0]} (${filters.maxKm ?? 3} km)` : 'Near Hub'}
+          <ChevronDown size={13} />
+        </button>
+
+        <button
+          type="button"
           className={`map-chip ${filters.bhk.length > 0 ? 'active' : ''}`}
           onClick={() => setOpenMenu((m) => (m === 'bhk' ? null : 'bhk'))}
         >
@@ -341,7 +415,76 @@ export function SearchTopBar({
           <Plus size={14} />
           Add / Import
         </button>
+
+        {user && (
+          <button type="button" className="map-chip" onClick={onOpenInquiries}>
+            <MessageSquare size={14} />
+            Visits{pendingInquiriesCount > 0 ? ` (${pendingInquiriesCount})` : ''}
+          </button>
+        )}
+
+        <button type="button" className={`map-chip ${user ? 'active' : ''}`} onClick={onOpenAuth}>
+          <UserRound size={14} />
+          {user ? user.name.split(' ')[0] : 'Sign in'}
+        </button>
       </nav>
+
+      {openMenu === 'hub' && (
+        <div className="chip-popover budget-pop floating-pop">
+          <div className="pop-head-row">
+            <span className="pop-title">Distance Radius</span>
+            <strong className="pop-val">{filters.maxKm ?? 3} km</strong>
+          </div>
+          <div className="pop-grid" style={{ marginBottom: 10 }}>
+            {[1, 2, 3, 5].map((km) => (
+              <button
+                key={km}
+                type="button"
+                className={`pop-pill ${(filters.maxKm ?? 3) === km ? 'active' : ''}`}
+                onClick={() => onChange({ ...filters, maxKm: km })}
+              >
+                Within {km} km
+              </button>
+            ))}
+          </div>
+          <div className="pop-title">Nagpur Metro, Colleges &amp; IT Hubs</div>
+          <div className="pop-grid hub-grid">
+            {NAGPUR_HUBS.map((hub) => {
+              const on = filters.nearHub === hub.id;
+              return (
+                <button
+                  key={hub.id}
+                  type="button"
+                  className={`pop-pill ${on ? 'active' : ''}`}
+                  onClick={() => {
+                    if (on) {
+                      onChange({ ...filters, nearHub: '', maxKm: null, sortBy: 'featured' });
+                    } else {
+                      onChange({ ...filters, nearHub: hub.id, maxKm: filters.maxKm ?? 3, sortBy: 'distance_asc' });
+                      onSelectHub(hub);
+                    }
+                    setOpenMenu(null);
+                  }}
+                >
+                  {hub.name}
+                </button>
+              );
+            })}
+          </div>
+          {filters.nearHub && (
+            <button
+              type="button"
+              className="pop-clear"
+              onClick={() => {
+                onChange({ ...filters, nearHub: '', maxKm: null, sortBy: 'featured' });
+                setOpenMenu(null);
+              }}
+            >
+              Clear hub filter
+            </button>
+          )}
+        </div>
+      )}
 
       {openMenu === 'bhk' && (
         <div className="chip-popover floating-pop">

@@ -14,7 +14,8 @@ import {
   type ListingSource,
   type PropertyType,
 } from '@findmyflat/shared';
-import { Crosshair, FileJson, Plus, Upload, X } from 'lucide-react';
+import { Crosshair, FileJson, ImagePlus, Plus, Upload, X } from 'lucide-react';
+import { api } from '../api';
 
 interface AddImportModalProps {
   open: boolean;
@@ -24,7 +25,7 @@ interface AddImportModalProps {
   onClose: () => void;
   onCreate: (input: CreateListingInput) => Promise<void>;
   onUpdate: (id: string, patch: Partial<CreateListingInput>) => Promise<void>;
-  onImport: (items: Record<string, unknown>[], clearSamples: boolean) => Promise<void>;
+  onImport: (items: Record<string, unknown>[], clearSamples: boolean, useAsync?: boolean) => Promise<void>;
 }
 
 const SAMPLE_JSON = JSON.stringify(
@@ -99,9 +100,12 @@ export function AddImportModal({
   const [contactPhone, setContactPhone] = useState('');
   const [description, setDescription] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
+  const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
   const [jsonText, setJsonText] = useState(SAMPLE_JSON);
   const [clearSamples, setClearSamples] = useState(true);
+  const [useAsyncQueue, setUseAsyncQueue] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -126,7 +130,8 @@ export function AddImportModal({
       setContactName(editingListing.contact?.name ?? '');
       setContactPhone(editingListing.contact?.phone ?? '');
       setDescription(editingListing.description ?? '');
-      setPhotoUrl(editingListing.photos[0] ?? '');
+      setPhotoUrl(editingListing.photos.find((p) => p.startsWith('http')) ?? '');
+      setUploadedPhotos(editingListing.photos.filter((p) => !p.startsWith('http')));
     } else if (!pickedCoords) {
       setTitle('');
       setType('flat');
@@ -147,6 +152,7 @@ export function AddImportModal({
       setContactPhone('');
       setDescription('');
       setPhotoUrl('');
+      setUploadedPhotos([]);
     }
   }, [open, editingListing, pickedCoords]);
 
@@ -206,7 +212,7 @@ export function AddImportModal({
       area_sqft: areaSqft ? Number(areaSqft) : null,
       amenities,
       contact: contactName.trim() || contactPhone.trim() ? { name: contactName.trim(), phone: contactPhone.trim() } : null,
-      photos: photoUrl.trim() ? [photoUrl.trim()] : [],
+      photos: [...uploadedPhotos, ...(photoUrl.trim() ? [photoUrl.trim()] : [])],
       source,
       verified,
       is_sample: false,
@@ -256,7 +262,7 @@ export function AddImportModal({
     }
     setSubmitting(true);
     try {
-      await onImport(items as Record<string, unknown>[], clearSamples);
+      await onImport(items as Record<string, unknown>[], clearSamples, useAsyncQueue);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Import failed');
@@ -451,14 +457,58 @@ export function AddImportModal({
                 />
               </div>
               <div>
-                <label className="sec-label" htmlFor="add-photo">Photo URL (optional)</label>
-                <input
-                  id="add-photo"
-                  className="field-input"
-                  placeholder="https://..."
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                />
+                <label className="sec-label" htmlFor="add-photo">Photos (upload or URL)</label>
+                <div className="photo-upload-row">
+                  <label className="btn-secondary upload-lbl">
+                    <ImagePlus size={14} />
+                    {uploadingPhotos ? 'Uploading...' : 'Upload'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      hidden
+                      disabled={uploadingPhotos}
+                      onChange={async (e) => {
+                        const picked = Array.from(e.target.files ?? []);
+                        if (picked.length === 0) return;
+                        setError(null);
+                        setUploadingPhotos(true);
+                        try {
+                          const res = await api.uploadPhotos(picked);
+                          setUploadedPhotos((prev) => [...prev, ...res.urls].slice(0, 6));
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Photo upload failed');
+                        } finally {
+                          setUploadingPhotos(false);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+                  <input
+                    id="add-photo"
+                    className="field-input"
+                    placeholder="or https://..."
+                    value={photoUrl}
+                    onChange={(e) => setPhotoUrl(e.target.value)}
+                  />
+                </div>
+                {uploadedPhotos.length > 0 && (
+                  <div className="photo-thumbs">
+                    {uploadedPhotos.map((u) => (
+                      <div key={u} className="photo-thumb">
+                        <img src={u} alt="Uploaded preview" />
+                        <button
+                          type="button"
+                          aria-label="Remove photo"
+                          onClick={() => setUploadedPhotos((prev) => prev.filter((x) => x !== u))}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -530,7 +580,11 @@ export function AddImportModal({
               </label>
               <label className="check-label">
                 <input type="checkbox" checked={clearSamples} onChange={(e) => setClearSamples(e.target.checked)} />
-                <span>Remove sample entries on import</span>
+                <span>Remove sample entries on import (admin)</span>
+              </label>
+              <label className="check-label">
+                <input type="checkbox" checked={useAsyncQueue} onChange={(e) => setUseAsyncQueue(e.target.checked)} />
+                <span>Run in background queue (pg-boss)</span>
               </label>
             </div>
 

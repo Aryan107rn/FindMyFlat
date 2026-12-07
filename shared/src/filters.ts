@@ -1,4 +1,4 @@
-import { findLocality } from './nagpur.js';
+import { findHub, findLocality, haversineKm } from './nagpur.js';
 import type {
   AvailableForOption,
   FilterCriteria,
@@ -22,6 +22,8 @@ export const DEFAULT_FILTERS: FilterCriteria = {
   minSqft: null,
   maxSqft: null,
   localityId: '',
+  nearHub: '',
+  maxKm: null,
   amenities: [],
   verifiedOnly: false,
   onlySaved: false,
@@ -101,6 +103,15 @@ export function matchesListing(
 
   if (filters.localityId && listing.locality_id !== filters.localityId) return false;
 
+  if (filters.nearHub) {
+    const hub = findHub(filters.nearHub);
+    if (hub) {
+      const dist = haversineKm(hub.lat, hub.lng, listing.lat, listing.lng);
+      const limit = filters.maxKm ?? 3;
+      if (dist > limit) return false;
+    }
+  }
+
   if (filters.tier !== 'all') {
     const loc = findLocality(listing.locality_id);
     if (!loc || loc.tier !== filters.tier) return false;
@@ -167,6 +178,8 @@ export function sortListings(listings: Listing[], sortBy: FilterCriteria['sortBy
       return copy.sort((a, b) => (b.area_sqft ?? 0) - (a.area_sqft ?? 0));
     case 'newest':
       return copy.sort((a, b) => Date.parse(b.posted_on) - Date.parse(a.posted_on));
+    case 'distance_asc':
+      return copy.sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity));
     case 'featured':
     default:
       return copy.sort(
@@ -226,6 +239,7 @@ export function countActiveFilters(f: FilterCriteria): number {
   if (f.minPrice != null || f.maxPrice != null) count++;
   if (f.minSqft != null || f.maxSqft != null) count++;
   if (f.localityId) count++;
+  if (f.nearHub) count++;
   if (f.amenities.length > 0) count++;
   if (f.verifiedOnly) count++;
   if (f.onlySaved) count++;

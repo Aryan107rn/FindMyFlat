@@ -10,3 +10,5 @@ shared/dist/
 .ai-workspace/
 .claude/
 .gstack/
+.pgdata/
+server/uploads/

@@ -10,6 +10,10 @@
     "client"
   ],
   "scripts": {
+    "db:init": "initdb -D .pgdata -U findmyflat --auth=trust",
+    "db:start": "pg_ctl -D .pgdata -l .pgdata/postgres.log -o '-k /tmp -p 5432 -h 127.0.0.1' start",
+    "db:stop": "pg_ctl -D .pgdata stop",
+    "db:status": "pg_ctl -D .pgdata status",
     "dev": "concurrently -n server,client -c cyan,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w shared && npm run build -w server && npm run build -w client",
     "start": "npm run start -w server",

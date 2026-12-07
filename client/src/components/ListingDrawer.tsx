@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   countActiveFilters,
+  findHub,
   findLocality,
   formatINR,
   FURNISHING_LABELS,
@@ -10,8 +11,10 @@ import {
   TIER_LABELS,
   type FilterCriteria,
   type Listing,
+  type LocalityAnalytics,
   type LocalityTier,
   type NagpurLocality,
+  type PublicUser,
   type SortOrder,
 } from '@findmyflat/shared';
 import {
@@ -31,7 +34,9 @@ import { PlaceDetailSheet } from './PlaceDetailSheet';
 
 interface ListingDrawerProps {
   open: boolean;
+  user: PublicUser | null;
   listings: Listing[];
+  analyticsByLocality: ReadonlyMap<string, LocalityAnalytics>;
   isFallbackResults: boolean;
   sampleCount: number;
   selectedListing: Listing | null;
@@ -47,6 +52,8 @@ interface ListingDrawerProps {
   onEditListing: (listing: Listing) => void;
   onDeleteListing: (id: string) => void;
   onShareListing: (listing: Listing) => void;
+  onRequestVisit: (listingId: string, preferredDate: string, message: string) => Promise<void>;
+  onRequireAuth: () => void;
   onExportListings: () => void;
   onClearSamples: () => void;
   onOpenAddModal: () => void;
@@ -54,7 +61,9 @@ interface ListingDrawerProps {
 
 export function ListingDrawer({
   open,
+  user,
   listings,
+  analyticsByLocality,
   isFallbackResults,
   sampleCount,
   selectedListing,
@@ -70,6 +79,8 @@ export function ListingDrawer({
   onEditListing,
   onDeleteListing,
   onShareListing,
+  onRequestVisit,
+  onRequireAuth,
   onExportListings,
   onClearSamples,
   onOpenAddModal,
@@ -80,6 +91,8 @@ export function ListingDrawer({
   const activeFiltersCount = countActiveFilters(filters);
 
   const selectedLocality = filters.localityId ? findLocality(filters.localityId) : undefined;
+  const selectedLocalityStats = selectedLocality ? analyticsByLocality.get(selectedLocality.id) : undefined;
+  const selectedHub = filters.nearHub ? findHub(filters.nearHub) : undefined;
 
   const filteredAreas = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
@@ -117,11 +130,15 @@ export function ListingDrawer({
         <PlaceDetailSheet
           listing={selectedListing}
           isSaved={savedIds.has(selectedListing.id)}
+          user={user}
+          canManage={Boolean(user && (user.role === 'admin' || selectedListing.owner_id === user.id))}
           onToggleSave={onToggleSave}
           onBack={() => onSelectListing(null)}
           onEdit={onEditListing}
           onDelete={onDeleteListing}
           onShare={onShareListing}
+          onRequestVisit={onRequestVisit}
+          onRequireAuth={onRequireAuth}
         />
       ) : (
         <div className="drawer-inner">
@@ -160,6 +177,7 @@ export function ListingDrawer({
                   onChange={(e) => onChangeFilters({ ...filters, sortBy: e.target.value as SortOrder })}
                 >
                   <option value="featured">Featured</option>
+                  {selectedHub && <option value="distance_asc">Nearest to {selectedHub.name.split(' ')[0]}</option>}
                   <option value="price_asc">Rent: Low to High</option>
                   <option value="price_desc">Rent: High to Low</option>
                   <option value="area_desc">Largest Area</option>
@@ -197,6 +215,12 @@ export function ListingDrawer({
                       </span>
                     </div>
                   </div>
+                  {selectedLocalityStats && (
+                    <div className="bench-live">
+                      Live in DB: <strong>{selectedLocalityStats.listing_count}</strong> listing(s) · median{' '}
+                      <strong>{formatINR(selectedLocalityStats.median_rent, 'rent')}</strong>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -207,9 +231,11 @@ export function ListingDrawer({
                     <strong>Illustrative samples ({sampleCount})</strong>
                     <span>Replace with verified Nagpur owner/broker listings anytime.</span>
                   </div>
-                  <button type="button" className="link-btn" onClick={onClearSamples}>
-                    Clear
-                  </button>
+                  {user?.role === 'admin' && (
+                    <button type="button" className="link-btn" onClick={onClearSamples}>
+                      Clear
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -274,6 +300,15 @@ export function ListingDrawer({
                         onClick={() => onChangeFilters({ ...filters, localityId: '' })}
                       >
                         {selectedLocality.name} ×
+                      </button>
+                    )}
+                    {selectedHub && (
+                      <button
+                        type="button"
+                        className="active-pill"
+                        onClick={() => onChangeFilters({ ...filters, nearHub: '', maxKm: null, sortBy: 'featured' })}
+                      >
+                        ≤{filters.maxKm ?? 3} km from {selectedHub.name.split(' ')[0]} ×
                       </button>
                     )}
                   </div>
@@ -358,7 +393,10 @@ export function ListingDrawer({
                         </div>
 
                         <h3 className="card-title">{item.title}</h3>
-                        <div className="card-loc">{item.locality_name}, Nagpur</div>
+                        <div className="card-loc">
+                          {item.locality_name}, Nagpur
+                          {item.distance_km != null && <span className="dist-tag">{item.distance_km} km</span>}
+                        </div>
                         {item.data_source && <div className="card-source">Source: {item.data_source}</div>}
 
                         <div className="card-bottom">
@@ -387,29 +425,38 @@ export function ListingDrawer({
               </div>
 
               <ul className="listing-list">
-                {filteredAreas.map((loc) => (
-                  <li
-                    key={loc.id}
-                    className={`area-card ${filters.localityId === loc.id ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      onChangeFilters({ ...filters, localityId: loc.id });
-                      onSelectLocality(loc);
-                      setDrawerTab('listings');
-                    }}
-                  >
-                    <div className="area-card-top">
-                      <strong>{loc.name}</strong>
-                      <span className="tier-pill">{TIER_LABELS[loc.tier]}</span>
-                    </div>
-                    <div className="area-card-sub">
-                      {loc.zone} · {loc.note}
-                    </div>
-                    <div className="area-card-rents">
-                      <span>PG/Room {formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.min)}–{formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.max)}</span>
-                      <span>2BHK {formatINR(loc.indicative_rent_inr_per_month['2bhk'].min)}–{formatINR(loc.indicative_rent_inr_per_month['2bhk'].max)}</span>
-                    </div>
-                  </li>
-                ))}
+                {filteredAreas.map((loc) => {
+                  const stats = analyticsByLocality.get(loc.id);
+                  return (
+                    <li
+                      key={loc.id}
+                      className={`area-card ${filters.localityId === loc.id ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        onChangeFilters({ ...filters, localityId: loc.id });
+                        onSelectLocality(loc);
+                        setDrawerTab('listings');
+                      }}
+                    >
+                      <div className="area-card-top">
+                        <strong>{loc.name}</strong>
+                        <span className="tier-pill">{TIER_LABELS[loc.tier]}</span>
+                      </div>
+                      <div className="area-card-sub">
+                        {loc.zone} · {loc.note}
+                      </div>
+                      <div className="area-card-rents">
+                        <span>PG/Room {formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.min)}–{formatINR(loc.indicative_rent_inr_per_month.pg_room_bed.max)}</span>
+                        <span>2BHK {formatINR(loc.indicative_rent_inr_per_month['2bhk'].min)}–{formatINR(loc.indicative_rent_inr_per_month['2bhk'].max)}</span>
+                      </div>
+                      {stats && (
+                        <div className="area-live-row">
+                          <span>{stats.listing_count} live</span>
+                          <span>median {formatINR(stats.median_rent, 'rent')}</span>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -432,7 +479,10 @@ export function ListingDrawer({
               </button>
             </div>
             <p className="disclaimer-note" title={NAGPUR_META.disclaimer}>
-              Indicative Nagpur locality rent ranges; sample entries are illustrative only.
+              Indicative Nagpur locality rent ranges; sample entries are illustrative only. ·{' '}
+              <a href="/api/docs" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>
+                API Docs
+              </a>
             </p>
           </div>
         </div>

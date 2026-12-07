@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { formatPinPrice, NAGPUR_CITY, type Listing, type NagpurLocality } from '@findmyflat/shared';
+import { formatPinPrice, NAGPUR_CITY, type Listing, type ListingCluster, type NagpurHub, type NagpurLocality } from '@findmyflat/shared';
+import { api } from '../api';
 import { buildMapStyle, type MapMode } from '../mapStyle';
 import { buildListings3DGeoJSON } from '../building3d';
 import { Compass, Layers, LocateFixed, Minus, Plus, Sun, Moon, Satellite } from 'lucide-react';
@@ -9,6 +10,7 @@ import { Compass, Layers, LocateFixed, Minus, Plus, Sun, Moon, Satellite } from 
 interface NagpurMapProps {
   listings: Listing[];
   focusedLocality: NagpurLocality | null;
+  focusedHub: NagpurHub | null;
   selectedId: string | null;
   hoveredId: string | null;
   mapMode: MapMode;
@@ -33,6 +35,7 @@ function getMapPadding(drawerOpen: boolean) {
 export function NagpurMap({
   listings,
   focusedLocality,
+  focusedHub,
   selectedId,
   hoveredId,
   mapMode,
@@ -47,8 +50,12 @@ export function NagpurMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, { marker: maplibregl.Marker; btn: HTMLButtonElement }>>(new Map());
+  const clusterMarkersRef = useRef<maplibregl.Marker[]>([]);
   const areaMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const hubMarkerRef = useRef<maplibregl.Marker | null>(null);
   const [is3d, setIs3d] = useState(true);
+  const [clusterMode, setClusterMode] = useState(false);
+  const [clusters, setClusters] = useState<ListingCluster[]>([]);
   const [layersOpen, setLayersOpen] = useState(false);
 
   const listingsRef = useRef(listings);
@@ -139,6 +146,7 @@ export function NagpurMap({
       for (const { marker } of markersRef.current.values()) marker.remove();
       markersRef.current.clear();
       areaMarkerRef.current?.remove();
+      hubMarkerRef.current?.remove();
       map.remove();
       mapRef.current = null;
     };
@@ -200,12 +208,92 @@ export function NagpurMap({
       .addTo(map);
   }, [focusedLocality]);
 
+  // Focused Nagpur Hub marker on map
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    hubMarkerRef.current?.remove();
+    hubMarkerRef.current = null;
+    if (!focusedHub) return;
+
+    const el = document.createElement('div');
+    el.className = 'area-focus-pin hub-focus-pin';
+    el.innerHTML = `<span class="hub-pulse"></span><span class="area-pill hub-pill">${focusedHub.name}</span>`;
+    hubMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+      .setLngLat([focusedHub.lng, focusedHub.lat])
+      .addTo(map);
+  }, [focusedHub]);
+
+  // Fetch & sync PostgreSQL geospatial clusters when clusterMode is enabled
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !clusterMode) {
+      setClusters([]);
+      return;
+    }
+
+    let cancelled = false;
+    const loadViewportClusters = () => {
+      const b = map.getBounds();
+      const bbox = `${b.getWest().toFixed(5)},${b.getSouth().toFixed(5)},${b.getEast().toFixed(5)},${b.getNorth().toFixed(5)}`;
+      const zoom = Number(map.getZoom().toFixed(1));
+      void api
+        .getClusters({ bbox, zoom })
+        .then((res) => {
+          if (!cancelled) setClusters(res.clusters);
+        })
+        .catch(() => {});
+    };
+
+    loadViewportClusters();
+    map.on('moveend', loadViewportClusters);
+    return () => {
+      cancelled = true;
+      map.off('moveend', loadViewportClusters);
+    };
+  }, [clusterMode, listings.length]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    for (const m of clusterMarkersRef.current) m.remove();
+    clusterMarkersRef.current = [];
+    if (!map || !clusterMode) return;
+
+    for (const c of clusters) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cluster-pin ${c.count === 1 ? 'single' : ''}`;
+      btn.innerHTML =
+        c.count === 1
+          ? `<span>${formatPinPrice(c.min_rent)}</span>`
+          : `<strong>${c.count}</strong><span>${formatPinPrice(c.min_rent)}+</span>`;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (c.count === 1 && c.sample_listing_id) {
+          onSelectRef.current(c.sample_listing_id);
+        } else {
+          map.flyTo({ center: [c.lng, c.lat], zoom: Math.min(16, map.getZoom() + 2), duration: 550 });
+        }
+      });
+      const marker = new maplibregl.Marker({ element: btn, anchor: 'center' })
+        .setLngLat([c.lng, c.lat])
+        .addTo(map);
+      clusterMarkersRef.current.push(marker);
+    }
+  }, [clusters, clusterMode]);
+
   // Sync listing price pins & 3D building models
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     sync3DDataAndStates();
+
+    if (clusterMode) {
+      for (const entry of markersRef.current.values()) entry.marker.remove();
+      markersRef.current.clear();
+      return;
+    }
 
     const incomingIds = new Set(listings.map((l) => l.id));
     for (const [id, entry] of markersRef.current.entries()) {
@@ -250,7 +338,7 @@ export function NagpurMap({
         markersRef.current.set(listing.id, { marker, btn });
       }
     }
-  }, [listings, sync3DDataAndStates]);
+  }, [listings, clusterMode, sync3DDataAndStates]);
 
   // Sync hover/selection state across both price pins & 3D buildings
   useEffect(() => {
@@ -385,6 +473,16 @@ export function NagpurMap({
           onClick={handleToggle3d}
         >
           {is3d ? '3D' : '2D'}
+        </button>
+
+        <button
+          type="button"
+          className={`ctl-btn ctl-text ${clusterMode ? 'active' : ''}`}
+          title="Toggle server-side PostgreSQL clusters"
+          aria-label="Toggle server-side clusters"
+          onClick={() => setClusterMode((c) => !c)}
+        >
+          Cls
         </button>
 
         <div className="zoom-group">

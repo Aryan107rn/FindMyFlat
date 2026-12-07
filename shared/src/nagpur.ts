@@ -1,4 +1,4 @@
-import type { CityConfig, IndicativeRentMap, LocalityTier, NagpurLocality, NagpurMeta } from './types.js';
+import type { CityConfig, IndicativeRentMap, LocalityTier, NagpurHub, NagpurLocality, NagpurMeta } from './types.js';
 
 export const NAGPUR_META: NagpurMeta = {
   city: 'Nagpur',
@@ -263,6 +263,64 @@ export const NAGPUR_CITY: CityConfig = {
   meta: NAGPUR_META,
   localities: NAGPUR_LOCALITIES,
 };
+
+export const NAGPUR_HUBS: NagpurHub[] = [
+  { id: 'sitabuldi-metro', name: 'Sitabuldi Interchange Metro', kind: 'metro', lat: 21.1436, lng: 79.0805, note: 'Aqua & Orange Line central interchange' },
+  { id: 'subhash-nagar-metro', name: 'Subhash Nagar Metro', kind: 'metro', lat: 21.1248, lng: 79.0462, note: 'Aqua Line · Pratap Nagar & Subhash Nagar' },
+  { id: 'jhansi-rani-metro', name: 'Jhansi Rani Square Metro', kind: 'metro', lat: 21.1419, lng: 79.0764, note: 'Aqua Line · Sitabuldi / Dharampeth access' },
+  { id: 'vnit-nagpur', name: 'VNIT Nagpur', kind: 'college', lat: 21.1232, lng: 79.0515, note: 'Visvesvaraya National Institute of Technology' },
+  { id: 'nagpur-station', name: 'Nagpur Junction Railway Station', kind: 'transit', lat: 21.1513, lng: 79.0904, note: 'Central railway hub' },
+  { id: 'airport-nagpur', name: 'Dr. Babasaheb Ambedkar Airport', kind: 'transit', lat: 21.0922, lng: 79.0472, note: 'Wardha Road / Sonegaon' },
+  { id: 'mihan-it', name: 'MIHAN SEZ / IT Park', kind: 'it_park', lat: 21.0453, lng: 79.0372, note: 'IT-ITES & aviation hub' },
+  { id: 'aiims-nagpur', name: 'AIIMS Nagpur', kind: 'hospital', lat: 21.0358, lng: 79.0439, note: 'MIHAN medical campus' },
+  { id: 'iim-nagpur', name: 'IIM Nagpur', kind: 'college', lat: 21.0319, lng: 79.0338, note: 'MIHAN management campus' },
+  { id: 'gmc-nagpur', name: 'GMC & Medical Square', kind: 'hospital', lat: 21.1261, lng: 79.0942, note: 'Government Medical College' },
+  { id: 'rtmnu-campus', name: 'RTMNU Amravati Road Campus', kind: 'college', lat: 21.1486, lng: 79.0422, note: 'Nagpur University campus' },
+  { id: 'khapri-metro', name: 'Khapri Metro Station', kind: 'metro', lat: 21.0315, lng: 79.0518, note: 'Orange Line · MIHAN gateway' },
+];
+
+export function findHub(idOrName: string): NagpurHub | undefined {
+  const target = idOrName.trim().toLowerCase();
+  if (!target) return undefined;
+  return (
+    NAGPUR_HUBS.find((h) => h.id === target || h.name.toLowerCase() === target) ||
+    NAGPUR_HUBS.find((h) => h.name.toLowerCase().includes(target) || target.includes(h.id))
+  );
+}
+
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function trigrams(text: string): Set<string> {
+  const padded = `  ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}  `;
+  const out = new Set<string>();
+  for (let i = 0; i <= padded.length - 3; i++) {
+    out.add(padded.slice(i, i + 3));
+  }
+  return out;
+}
+
+export function fuzzySimilarity(query: string, candidate: string): number {
+  const q = query.toLowerCase().trim();
+  const c = candidate.toLowerCase().trim();
+  if (!q || !c) return 0;
+  if (c === q) return 1;
+  if (c.startsWith(q)) return 0.94;
+  if (c.includes(q)) return 0.85;
+  const qa = trigrams(q);
+  const cb = trigrams(c);
+  if (qa.size === 0 || cb.size === 0) return 0;
+  let overlap = 0;
+  for (const t of qa) if (cb.has(t)) overlap++;
+  return (2 * overlap) / (qa.size + cb.size);
+}
 
 export function findLocality(idOrName: string): NagpurLocality | undefined {
   const target = idOrName.trim().toLowerCase();

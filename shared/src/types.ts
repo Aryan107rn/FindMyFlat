@@ -12,6 +12,41 @@ export type AvailableForOption =
   | 'female';
 export type LocalityTier = 'premium' | 'upper_mid' | 'mid' | 'budget' | 'outskirts';
 export type ListingSource = 'owner' | 'broker' | 'sample';
+export type UserRole = 'tenant' | 'owner' | 'admin';
+export type InquiryStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
+
+export interface PublicUser {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: UserRole;
+  created_at: string;
+}
+
+export interface AuthSessionResponse {
+  user: PublicUser;
+  accessToken: string;
+}
+
+export interface VisitInquiry {
+  id: string;
+  listing_id: string;
+  listing_title?: string;
+  locality_name?: string;
+  listing_rent?: number;
+  tenant_id: string;
+  tenant_name?: string;
+  tenant_email?: string;
+  tenant_phone?: string | null;
+  owner_id: string | null;
+  preferred_date: string;
+  message: string;
+  status: InquiryStatus;
+  owner_note?: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface RentRange {
   min: number;
@@ -95,6 +130,100 @@ export interface Listing {
   landmarks?: string[];
   gender_preference?: string | null;
   sharing_type?: string[];
+  distance_km?: number | null;
+  owner_id?: string | null;
+}
+
+export type HubKind = 'metro' | 'college' | 'it_park' | 'hospital' | 'transit';
+
+export interface NagpurHub {
+  id: string;
+  name: string;
+  kind: HubKind;
+  lat: number;
+  lng: number;
+  note: string;
+}
+
+export interface BoundingBox {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+export interface LocalityAnalytics {
+  locality_id: string;
+  locality_name: string;
+  zone: string;
+  tier: LocalityTier;
+  listing_count: number;
+  min_rent: number;
+  median_rent: number;
+  avg_rent: number;
+  max_rent: number;
+  indicative_2bhk_min: number;
+  indicative_2bhk_max: number;
+  by_type: Partial<Record<PropertyType, number>>;
+}
+
+export interface SearchSuggestionsResponse {
+  query: string;
+  localities: Array<NagpurLocality & { score: number }>;
+  hubs: Array<NagpurHub & { score: number }>;
+  listings: Listing[];
+}
+
+export interface ListingCluster {
+  id: string;
+  lat: number;
+  lng: number;
+  count: number;
+  min_rent: number;
+  avg_rent: number;
+  sample_listing_id: string | null;
+}
+
+export interface ListingClustersResponse {
+  zoom: number;
+  gridSizeDeg: number;
+  totalInViewport: number;
+  clusters: ListingCluster[];
+}
+
+export interface BackgroundJobStatus {
+  id: string;
+  name: string;
+  state: string;
+  createdOn: string;
+  completedOn: string | null;
+  output: unknown;
+  data: unknown;
+}
+
+export interface NotificationRecord {
+  id: string;
+  user_id: string | null;
+  channel: 'webhook' | 'email_log';
+  event_type: string;
+  recipient: string;
+  subject: string;
+  payload: Record<string, unknown>;
+  status: 'queued' | 'delivered' | 'failed';
+  created_at: string;
+  delivered_at: string | null;
+}
+
+export interface UploadedFileInfo {
+  filename: string;
+  mimetype: string;
+  size: number;
+  url: string;
+}
+
+export interface UploadResponse {
+  urls: string[];
+  files: UploadedFileInfo[];
 }
 
 export type CreateListingInput = Omit<Listing, 'id' | 'posted_on'> & {
@@ -114,7 +243,7 @@ export interface CityConfig {
   localities: NagpurLocality[];
 }
 
-export type SortOrder = 'featured' | 'price_asc' | 'price_desc' | 'newest' | 'area_desc';
+export type SortOrder = 'featured' | 'price_asc' | 'price_desc' | 'newest' | 'area_desc' | 'distance_asc';
 
 export interface FilterCriteria {
   q: string;
@@ -129,6 +258,8 @@ export interface FilterCriteria {
   minSqft: number | null;
   maxSqft: number | null;
   localityId: string;
+  nearHub: string;
+  maxKm: number | null;
   amenities: string[];
   verifiedOnly: boolean;
   onlySaved: boolean;
@@ -140,4 +271,7 @@ export interface ListingsResponse {
   listings: Listing[];
   total: number;
   sampleCount: number;
+  nextCursor?: string | null;
+  hasMore?: boolean;
+  limit?: number;
 }

@@ -1,0 +1,59 @@
+name: FindMyFlat CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: findmyflat
+          POSTGRES_PASSWORD: findmyflat_dev_password
+          POSTGRES_DB: findmyflat
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U findmyflat -d findmyflat"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Build shared, server, and client
+        run: npm run build
+
+      - name: Run Vitest suite against PostgreSQL 18
+        env:
+          DATABASE_URL: postgres://findmyflat:findmyflat_dev_password@127.0.0.1:5432/findmyflat
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm test

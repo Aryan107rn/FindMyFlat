@@ -1840,6 +1840,45 @@ textarea {
   color: var(--accent);
 }
 
+.hub-grid {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.hub-pulse {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #7c3aed;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(124, 58, 237, 0.25);
+}
+
+.hub-pill {
+  background: #4c1d95;
+}
+
+.dist-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.bench-live,
+.area-live-row {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .status-pill,
 .toast-pill {
   position: fixed;
@@ -1963,4 +2002,288 @@ textarea {
   .three-col {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Phase 2: Auth modal, Visit request form & Inquiries inbox */
+.auth-modal {
+  max-width: 440px;
+}
+
+.inquiries-modal {
+  max-width: 600px;
+}
+
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.form-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-field input,
+.form-field select,
+.visit-form textarea,
+.visit-form input,
+.inquiry-reply input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.account-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.account-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: capitalize;
+  margin-top: 6px;
+}
+
+.visit-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.visit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.visit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.visit-row input {
+  width: auto;
+  flex: 1;
+}
+
+.visit-success {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rent-teal);
+}
+
+.inquiries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inquiry-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inquiry-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inquiry-title {
+  text-align: left;
+  font-weight: 600;
+}
+
+.inquiry-status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.inquiry-status.status-pending {
+  background: var(--room-orange-soft);
+  color: var(--room-orange);
+}
+
+.inquiry-status.status-accepted {
+  background: var(--rent-teal-soft);
+  color: var(--rent-teal);
+}
+
+.inquiry-status.status-declined,
+.inquiry-status.status-cancelled {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
+}
+
+.inquiry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inquiry-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inquiry-msg {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.inquiry-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.inquiry-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inquiry-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+
+/* Phase 4: Photo uploader thumbnails & server-side cluster bubbles */
+.photo-upload-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.photo-upload-row .upload-lbl {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.photo-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.photo-thumb {
+  position: relative;
+  width: 56px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-thumb button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.8);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cluster-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cluster-pin:hover {
+  transform: scale(1.07);
+}
+
+.cluster-pin.single {
+  background: var(--rent-teal);
+}
+
+.cluster-pin span {
+  font-weight: 600;
+  opacity: 0.92;
 }

@@ -1,0 +1,12 @@
+node_modules
+.pgdata
+server/uploads
+dist
+client/dist
+server/dist
+shared/dist
+.git
+.ai-workspace
+.env
+.env.local
+*.log

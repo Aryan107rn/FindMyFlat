@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: findmyflat-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: findmyflat
+      POSTGRES_PASSWORD: findmyflat_dev_password
+      POSTGRES_DB: findmyflat
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/src/db/migrations/001_postgres.sql:/docker-entrypoint-initdb.d/001_postgres.sql:ro
+      - ./server/src/db/migrations/002_auth_workflows.sql:/docker-entrypoint-initdb.d/002_auth_workflows.sql:ro
+      - ./server/src/db/migrations/003_jobs_uploads_notifications.sql:/docker-entrypoint-initdb.d/003_jobs_uploads_notifications.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U findmyflat -d findmyflat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: findmyflat-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: findmyflat-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://findmyflat:findmyflat_dev_password@db:5432/findmyflat
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-findmyflat-nagpur}
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads_data:/app/server/uploads
+
+volumes:
+  pgdata:
+  uploads_data:
