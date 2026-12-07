@@ -184,9 +184,24 @@ export function normalizeListingInput(raw: Record<string, unknown>, existing?: L
   };
 }
 
+async function readFirstExisting(paths: string[]): Promise<string> {
+  for (const candidate of paths) {
+    try {
+      return await fs.readFile(candidate, 'utf-8');
+    } catch {
+      // try next path
+    }
+  }
+  throw new Error(`Data file not found in: ${paths.join(', ')}`);
+}
+
 export async function loadInitialSeedListings(jsonPath: string = DEFAULT_DATA_FILE): Promise<Listing[]> {
   try {
-    const content = await fs.readFile(jsonPath, 'utf-8');
+    const content = await readFirstExisting([
+      jsonPath,
+      path.resolve(process.cwd(), 'data/nagpur-listings.json'),
+      path.resolve(process.cwd(), 'server/data/nagpur-listings.json'),
+    ]);
     const parsed = JSON.parse(content);
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed.map((row) => {
@@ -200,7 +215,11 @@ export async function loadInitialSeedListings(jsonPath: string = DEFAULT_DATA_FI
 
   const seeded: Listing[] = [];
   try {
-    const content = await fs.readFile(CANONICAL_DATA_FILE, 'utf-8');
+    const content = await readFirstExisting([
+      CANONICAL_DATA_FILE,
+      path.resolve(process.cwd(), 'data/nagpur-rentals-complete.json'),
+      path.resolve(process.cwd(), 'server/data/nagpur-rentals-complete.json'),
+    ]);
     const dataset = JSON.parse(content) as { metadata?: Record<string, unknown>; listings?: Record<string, unknown>[] };
     for (const raw of dataset.listings ?? []) {
       const normalized = normalizeListingInput({
@@ -217,7 +236,11 @@ export async function loadInitialSeedListings(jsonPath: string = DEFAULT_DATA_FI
   }
 
   try {
-    const content = await fs.readFile(ALL_AREAS_DATA_FILE, 'utf-8');
+    const content = await readFirstExisting([
+      ALL_AREAS_DATA_FILE,
+      path.resolve(process.cwd(), 'data/nagpur-all-areas-rentals.json'),
+      path.resolve(process.cwd(), 'server/data/nagpur-all-areas-rentals.json'),
+    ]);
     const dataset = JSON.parse(content) as { metadata?: Record<string, unknown>; listings?: Record<string, unknown>[] };
     for (const raw of dataset.listings ?? []) {
       const location = raw.location && typeof raw.location === 'object' ? (raw.location as Record<string, unknown>) : {};
