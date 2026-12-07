@@ -1,4 +1,3 @@
-import express from 'express';
 import { createApp } from './app.js';
 import { createCacheStore } from './cache/cache.js';
 import { createRepository } from './db/index.js';
@@ -9,55 +8,28 @@ const repo = createRepository();
 const cache = createCacheStore();
 const jobQueue = new JobQueue(repo, cache);
 
-let readyAppPromise: Promise<express.Express> | null = null;
+async function start() {
+  await repo.init();
+  await jobQueue.init();
+  const app = createApp(repo, { cache, jobQueue });
+  const server = app.listen(PORT, () => {
+    console.log(
+      `FindMyFlat Express server (${repo.engine}, cache=${cache.driver}, jobs=pg-boss) listening on http://localhost:${PORT}`,
+    );
+  });
 
-export function getApp(): Promise<express.Express> {
-  if (!readyAppPromise) {
-    readyAppPromise = (async () => {
-      await repo.init();
-      await jobQueue.init();
-      return createApp(repo, { cache, jobQueue });
-    })().catch((err) => {
-      readyAppPromise = null;
-      throw err;
+  const shutdown = async () => {
+    server.close(async () => {
+      await Promise.all([jobQueue.stop(), repo.close(), cache.close()]);
+      process.exit(0);
     });
-  }
-  return readyAppPromise;
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
-const app = express();
-app.use(async (req, res, next) => {
-  try {
-    const inner = await getApp();
-    inner(req, res, next);
-  } catch (err) {
-    next(err);
-  }
+start().catch((err) => {
+  console.error('Failed to start FindMyFlat server:', err);
+  process.exit(1);
 });
-
-if (!process.env.VERCEL) {
-  getApp()
-    .then((inner) => {
-      const server = inner.listen(PORT, () => {
-        console.log(
-          `FindMyFlat Express server (${repo.engine}, cache=${cache.driver}, jobs=pg-boss) listening on http://localhost:${PORT}`,
-        );
-      });
-
-      const shutdown = async () => {
-        server.close(async () => {
-          await Promise.all([jobQueue.stop(), repo.close(), cache.close()]);
-          process.exit(0);
-        });
-      };
-
-      process.on('SIGTERM', shutdown);
-      process.on('SIGINT', shutdown);
-    })
-    .catch((err) => {
-      console.error('Failed to start FindMyFlat server:', err);
-      process.exit(1);
-    });
-}
-
-export default app;

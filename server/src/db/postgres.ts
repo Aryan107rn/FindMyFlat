@@ -36,8 +36,6 @@ async function readMigrationSql(fileName: string): Promise<string> {
   const candidates = [
     path.resolve(__dirname, 'migrations', fileName),
     path.resolve(__dirname, '../../src/db/migrations', fileName),
-    path.resolve(process.cwd(), 'src/db/migrations', fileName),
-    path.resolve(process.cwd(), 'server/src/db/migrations', fileName),
   ];
   for (const candidate of candidates) {
     try {

@@ -1,15 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 import { AppError } from '../errors/AppError.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_UPLOADS_DIR =
-  process.env.UPLOADS_DIR?.trim() ||
-  (process.env.VERCEL ? path.join(os.tmpdir(), 'findmyflat-uploads') : path.resolve(__dirname, '../../uploads'));
+export const DEFAULT_UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
 
 const ALLOWED_MIME_EXT: Record<string, string> = {
   'image/jpeg': '.jpg',
