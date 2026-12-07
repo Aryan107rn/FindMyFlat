@@ -70,7 +70,7 @@ FindMyFlat/
 └── docker-compose.yml           # PostgreSQL 18 + Redis 7 + FindMyFlat full-stack orchestration
 ```
 
-### System Design (HLD & LLD)
+## System Design (HLD & LLD)
 
 The complete 5-page **High-Level Design (HLD)** and **Low-Level Design (LLD)** specification is available in [`docs/FindMyFlat-System-Design.pdf`](docs/FindMyFlat-System-Design.pdf):
 
