@@ -115,6 +115,9 @@ PORT=4173 npm start
 - **Interactive Swagger Docs:** `http://localhost:4000/api/docs`
 
 ---
+##System Design
+<img width="1009" height="527" alt="image" src="https://github.com/user-attachments/assets/90991ece-9667-4f3b-bc41-60f378490df8" />
+
 
 ## Environment Variables
 
