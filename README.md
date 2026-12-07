@@ -8,6 +8,7 @@ Full-stack, map-first housing & rental discovery platform built exclusively for 
 
 - [Key Features](#key-features)
 - [Architecture & Project Structure](#architecture--project-structure)
+- [System Design (HLD & LLD)](#system-design-hld--lld)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
@@ -62,10 +63,21 @@ FindMyFlat/
 │       └── validation/          # Zod schemas & formatted error responses
 ├── client/                      # @findmyflat/client — React 19 + Vite + MapLibre GL JS
 │   └── src/components/          # Map, TopBar, Drawer, DetailSheet, Auth, Inquiries, Add/Import, Filters modals
+├── docs/
+│   └── FindMyFlat-System-Design.pdf  # 5-page HLD & LLD System Design specification
 ├── .github/workflows/ci.yml     # GitHub Actions CI (typecheck + build + PostgreSQL 18 / Redis tests)
 ├── Dockerfile                   # Multi-stage Node 22 production build
 └── docker-compose.yml           # PostgreSQL 18 + Redis 7 + FindMyFlat full-stack orchestration
 ```
+
+### System Design (HLD & LLD)
+
+The complete 5-page **High-Level Design (HLD)** and **Low-Level Design (LLD)** specification is available in [`docs/FindMyFlat-System-Design.pdf`](docs/FindMyFlat-System-Design.pdf):
+
+- **System Architecture & C4 Container Diagram**: Supply/Demand ingress, Express 5 gateway, `pg-boss` background workers, geospatial domain engine, PostgreSQL 18, and Redis 7 boundaries.
+- **Runtime Auth & Async Flows**: `scrypt` + JWT/HttpOnly refresh token rotation (`SELECT ... FOR UPDATE`), async bulk imports, Multer photo uploads, and webhook/email notifications.
+- **Database Schema & Indexing (LLD)**: PostgreSQL 18 ERD across 9 core tables (`users`, `refresh_tokens`, `localities`, `nagpur_hubs`, `listings`, `listing_uploads`, `saved_listings`, `visit_inquiries`, `notifications`), `GIST`/`GIN` indexes, `PERCENTILE_CONT` locality analytics, and zoom-adaptive clustering SQL.
+- **Service Contracts, RBAC & REST API**: `ListingRepository`, `CacheStore`, `JobQueue`, `createPhotoUploader`, role-based permissions (`Guest`, `Tenant`, `Owner`, `Admin`), and REST endpoint summary.
 
 ---
 
